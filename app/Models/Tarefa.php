@@ -3,11 +3,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Tarefa extends Model
+class Tarefa extends TenantModel
 {
     use HasFactory;
 
@@ -15,7 +14,8 @@ class Tarefa extends Model
         'projeto_id',
         'status_id',
         'user_id',
-        'nome',
+        'etapa_id',
+        'titulo',
         'descricao',
         'data_inicio',
         'data_fim',
@@ -40,7 +40,12 @@ class Tarefa extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Usuario::class);
+    }
+
+    public function etapa(): BelongsTo
+    {
+        return $this->belongsTo(Etapa::class);
     }
 
     public function comentarios(): HasMany

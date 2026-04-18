@@ -2,22 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\Metodologia;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class MetodologiaSeeder extends Seeder
 {
-    public function run(): void
+    public function run(int $tenant_id): void
     {
-        $metodologias = [
-            ['nome' => 'Scrum'],
-            ['nome' => 'Kanban'],
-            ['nome' => 'Waterfall'],
-            ['nome' => 'Agile'],
-        ];
+        $now = now();
 
-        foreach ($metodologias as $metodologia) {
-            Metodologia::create($metodologia);
+        $metodologias = ['Scrum', 'Kanban', 'Waterfall', 'Agile'];
+
+        foreach ($metodologias as $descricao) {
+            DB::table('metodologias')->insert([
+                'descricao' => $descricao,
+                'tenant_id' => $tenant_id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
     }
 }

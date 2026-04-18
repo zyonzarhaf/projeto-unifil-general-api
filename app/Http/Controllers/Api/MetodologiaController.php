@@ -3,53 +3,53 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMetodologiaRequest;
+use App\Http\Requests\UpdateMetodologiaRequest;
+use App\Http\Resources\MetodologiaResource;
 use App\Models\Metodologia;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class MetodologiaController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
         $metodologias = QueryBuilder::for(Metodologia::class)
-            ->allowedFilters(['nome'])
-            ->allowedSorts(['id', 'nome'])
+            ->allowedFilters(['descricao'])
+            ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
-            ->paginate($request->input('per_page', 15))
+            ->paginate(request()->input('per_page', 15))
             ->appends(request()->query());
 
-        return response()->json($metodologias);
+        return MetodologiaResource::collection($metodologias)->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreMetodologiaRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'nome' => 'required|string|max:255',
-        ]);
+        $metodologia = Metodologia::create($request->validated());
 
-        $metodologia = Metodologia::create($validated);
-        return response()->json($metodologia, 201);
+        return (new MetodologiaResource($metodologia))->response()->setStatusCode(201);
     }
 
     public function show(Metodologia $metodologia): JsonResponse
     {
-        return response()->json($metodologia);
+        $metodologia->load('etapas');
+
+        return (new MetodologiaResource($metodologia))->response();
     }
 
-    public function update(Request $request, Metodologia $metodologia): JsonResponse
+    public function update(UpdateMetodologiaRequest $request, Metodologia $metodologia): JsonResponse
     {
-        $validated = $request->validate([
-            'nome' => 'required|string|max:255',
-        ]);
+        $metodologia->update($request->validated());
 
-        $metodologia->update($validated);
-        return response()->json($metodologia);
+        return (new MetodologiaResource($metodologia))->response();
     }
 
-    public function destroy(Metodologia $metodologia): JsonResponse
+    public function destroy(Metodologia $metodologia): Response
     {
         $metodologia->delete();
-        return response()->json(null, 204);
+
+        return response()->noContent();
     }
 }

@@ -3,53 +3,51 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreStatusRequest;
+use App\Http\Requests\UpdateStatusRequest;
+use App\Http\Resources\StatusResource;
 use App\Models\Status;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class StatusController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
         $status = QueryBuilder::for(Status::class)
-            ->allowedFilters(['nome'])
-            ->allowedSorts(['id', 'nome'])
+            ->allowedFilters(['descricao'])
+            ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
-            ->paginate($request->input('per_page', 15))
+            ->paginate(request()->input('per_page', 15))
             ->appends(request()->query());
 
-        return response()->json($status);
+        return StatusResource::collection($status)->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreStatusRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'nome' => 'required|string|max:255',
-        ]);
+        $status = Status::create($request->validated());
 
-        $status = Status::create($validated);
-        return response()->json($status, 201);
+        return (new StatusResource($status))->response()->setStatusCode(201);
     }
 
     public function show(Status $status): JsonResponse
     {
-        return response()->json($status);
+        return (new StatusResource($status))->response();
     }
 
-    public function update(Request $request, Status $status): JsonResponse
+    public function update(UpdateStatusRequest $request, Status $status): JsonResponse
     {
-        $validated = $request->validate([
-            'nome' => 'required|string|max:255',
-        ]);
+        $status->update($request->validated());
 
-        $status->update($validated);
-        return response()->json($status);
+        return (new StatusResource($status))->response();
     }
 
-    public function destroy(Status $status): JsonResponse
+    public function destroy(Status $status): Response
     {
         $status->delete();
-        return response()->json(null, 204);
+
+        return response()->noContent();
     }
 }

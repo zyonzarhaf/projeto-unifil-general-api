@@ -2,23 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\Papel;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PapelSeeder extends Seeder
 {
-    public function run(): void
+    public function run(int $tenant_id): void
     {
-        $papeis = [
-            ['nome' => 'Gerente de Projeto'],
-            ['nome' => 'Desenvolvedor'],
-            ['nome' => 'Designer'],
-            ['nome' => 'Analista'],
-            ['nome' => 'Tester'],
-        ];
+        $now = now();
 
-        foreach ($papeis as $papel) {
-            Papel::create($papel);
+        $papeis = ['Gerente de Projeto', 'Desenvolvedor', 'Designer', 'Analista', 'Tester'];
+
+        foreach ($papeis as $descricao) {
+            DB::table('papeis')->insert([
+                'descricao' => $descricao,
+                'tenant_id' => $tenant_id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
     }
 }

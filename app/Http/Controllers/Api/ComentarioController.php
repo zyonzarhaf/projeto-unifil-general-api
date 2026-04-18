@@ -3,61 +3,55 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreComentarioRequest;
+use App\Http\Requests\UpdateComentarioRequest;
+use App\Http\Resources\ComentarioResource;
 use App\Models\Comentario;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class ComentarioController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
         $comentarios = QueryBuilder::for(Comentario::class)
-            ->allowedIncludes(['tarefa', 'user'])
             ->allowedFilters([
                 AllowedFilter::exact('tarefa_id'),
                 AllowedFilter::exact('user_id'),
             ])
-            ->allowedSorts(['id', 'created_at'])
+            ->allowedSorts(['id', 'conteudo', 'created_at'])
             ->defaultSort('-created_at')
-            ->paginate($request->input('per_page', 15))
+            ->paginate(request()->input('per_page', 15))
             ->appends(request()->query());
 
-        return response()->json($comentarios);
+        return ComentarioResource::collection($comentarios)->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreComentarioRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'tarefa_id' => 'required|exists:tarefas,id',
-            'user_id' => 'required|exists:users,id',
-            'conteudo' => 'required|string',
-        ]);
+        $comentario = Comentario::create($request->validated());
 
-        $comentario = Comentario::create($validated);
-        return response()->json($comentario, 201);
+        return (new ComentarioResource($comentario))->response()->setStatusCode(201);
     }
 
     public function show(Comentario $comentario): JsonResponse
     {
-        $comentario->load(['tarefa', 'user']);
-        return response()->json($comentario);
+        return (new ComentarioResource($comentario))->response();
     }
 
-    public function update(Request $request, Comentario $comentario): JsonResponse
+    public function update(UpdateComentarioRequest $request, Comentario $comentario): JsonResponse
     {
-        $validated = $request->validate([
-            'conteudo' => 'required|string',
-        ]);
+        $comentario->update($request->validated());
 
-        $comentario->update($validated);
-        return response()->json($comentario);
+        return (new ComentarioResource($comentario))->response();
     }
 
-    public function destroy(Comentario $comentario): JsonResponse
+    public function destroy(Comentario $comentario): Response
     {
         $comentario->delete();
-        return response()->json(null, 204);
+
+        return response()->noContent();
     }
 }

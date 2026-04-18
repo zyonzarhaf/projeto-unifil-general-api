@@ -3,13 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 
-class Papel extends Model
+class Papel extends TenantModel
 {
     use HasFactory;
 
     protected $table = 'papeis';
 
-    protected $fillable = ['nome'];
+    protected $fillable = ['descricao'];
 }

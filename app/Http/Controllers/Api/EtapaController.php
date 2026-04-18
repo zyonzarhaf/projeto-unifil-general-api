@@ -2,68 +2,61 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\CustomSorts\SortByMetodologiaDescricao;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreEtapaRequest;
+use App\Http\Requests\UpdateEtapaRequest;
+use App\Http\Resources\EtapaResource;
 use App\Models\Etapa;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class EtapaController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
         $etapas = QueryBuilder::for(Etapa::class)
-            ->allowedIncludes(['metodologia'])
             ->allowedFilters([
-                AllowedFilter::partial('nome'),
+                AllowedFilter::partial('descricao'),
                 AllowedFilter::exact('metodologia_id'),
+                AllowedFilter::partial('metodologia.descricao'),
+                AllowedFilter::exact('ordem'),
             ])
-            ->allowedSorts(['id', 'nome', 'data_inicio'])
-            ->defaultSort('id')
-            ->paginate($request->input('per_page', 15))
+            ->allowedSorts(['id', 'descricao', 'data_inicio', 'ordem', 'duracao', AllowedSort::custom('metodologia.descricao', new SortByMetodologiaDescricao)])
+            ->defaultSort('ordem')
+            ->with('metodologia')
+            ->paginate(request()->input('per_page', 15))
             ->appends(request()->query());
 
-        return response()->json($etapas);
+        return EtapaResource::collection($etapas)->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreEtapaRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'nome' => 'required|string|max:255',
-            'metodologia_id' => 'required|exists:metodologias,id',
-            'duracao' => 'nullable|integer',
-            'data_inicio' => 'nullable|date',
-            'data_fim' => 'nullable|date',
-        ]);
+        $etapa = Etapa::create($request->validated());
 
-        $etapa = Etapa::create($validated);
-        return response()->json($etapa, 201);
+        return (new EtapaResource($etapa))->response()->setStatusCode(201);
     }
 
     public function show(Etapa $etapa): JsonResponse
     {
-        $etapa->load('metodologia');
-        return response()->json($etapa);
+        return (new EtapaResource($etapa))->response();
     }
 
-    public function update(Request $request, Etapa $etapa): JsonResponse
+    public function update(UpdateEtapaRequest $request, Etapa $etapa): JsonResponse
     {
-        $validated = $request->validate([
-            'nome' => 'sometimes|string|max:255',
-            'metodologia_id' => 'sometimes|exists:metodologias,id',
-            'duracao' => 'nullable|integer',
-            'data_inicio' => 'nullable|date',
-            'data_fim' => 'nullable|date',
-        ]);
+        $etapa->update($request->validated());
 
-        $etapa->update($validated);
-        return response()->json($etapa);
+        return (new EtapaResource($etapa))->response();
     }
 
-    public function destroy(Etapa $etapa): JsonResponse
+    public function destroy(Etapa $etapa): Response
     {
         $etapa->delete();
-        return response()->json(null, 204);
+
+        return response()->noContent();
     }
 }

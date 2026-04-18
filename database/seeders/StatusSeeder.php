@@ -2,22 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\Status;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class StatusSeeder extends Seeder
 {
-    public function run(): void
+    public function run(int $tenant_id): void
     {
-        $statuses = [
-            ['nome' => 'Pendente'],
-            ['nome' => 'Em Andamento'],
-            ['nome' => 'Concluído'],
-            ['nome' => 'Cancelado'],
-        ];
+        $now = now();
 
-        foreach ($statuses as $status) {
-            Status::create($status);
+        $statuses = ['Pendente', 'Em Andamento', 'Concluído', 'Cancelado'];
+
+        foreach ($statuses as $descricao) {
+            DB::table('status')->insert([
+                'descricao' => $descricao,
+                'tenant_id' => $tenant_id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
         }
     }
 }

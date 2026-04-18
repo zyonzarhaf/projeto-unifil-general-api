@@ -3,18 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Metodologia extends Model
+class Metodologia extends TenantModel
 {
     use HasFactory;
 
-    protected $fillable = ['nome'];
+    protected $fillable = ['descricao'];
 
     public function etapas(): HasMany
     {
-        return $this->hasMany(Etapa::class);
+        return $this->hasMany(Etapa::class)->orderBy('ordem');
     }
 
     public function projetos(): HasMany

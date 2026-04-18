@@ -3,19 +3,18 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Projeto extends Model
+class Projeto extends TenantModel
 {
     use HasFactory;
 
     protected $fillable = [
         'metodologia_id',
         'status_id',
-        'nome',
+        'titulo',
         'descricao',
         'data_inicio',
         'data_fim',
@@ -43,10 +42,9 @@ class Projeto extends Model
         return $this->hasMany(Tarefa::class);
     }
 
-    public function users(): BelongsToMany
+    public function usuarios(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'projetos_users')
-            ->withPivot('papel_id')
+        return $this->belongsToMany(Usuario::class, 'projetos_usuarios', 'projeto_id', 'usuario_id')
             ->withTimestamps();
     }
 }

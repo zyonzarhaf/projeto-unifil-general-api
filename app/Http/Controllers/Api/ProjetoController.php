@@ -3,72 +3,65 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreProjetoRequest;
+use App\Http\Requests\UpdateProjetoRequest;
+use App\Http\Resources\ProjetoResource;
 use App\Models\Projeto;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use App\CustomSorts\SortByMetodologiaDescricao;
+use App\CustomSorts\SortByStatusDescricao;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class ProjetoController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(): JsonResponse
     {
         $projetos = QueryBuilder::for(Projeto::class)
-            ->allowedIncludes(['metodologia', 'status', 'tarefas', 'users'])
             ->allowedFilters([
-                AllowedFilter::partial('nome'),
+                AllowedFilter::partial('titulo'),
                 AllowedFilter::exact('metodologia_id'),
                 AllowedFilter::exact('status_id'),
+                AllowedFilter::partial('status.descricao'),
+                AllowedFilter::partial('metodologia.descricao'),
             ])
-            ->allowedSorts(['id', 'nome', 'data_inicio', 'data_vencimento'])
+            ->allowedSorts(['id', 'titulo', 'data_inicio', 'data_vencimento', AllowedSort::custom('status.descricao', new SortByStatusDescricao), AllowedSort::custom('metodologia.descricao', new SortByMetodologiaDescricao)])
             ->defaultSort('id')
-            ->paginate($request->input('per_page', 15))
+            ->with(['metodologia.etapas', 'status'])
+            ->withCount('tarefas')
+            ->paginate(request()->input('per_page', 15))
             ->appends(request()->query());
 
-        return response()->json($projetos);
+        return ProjetoResource::collection($projetos)->response();
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreProjetoRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'metodologia_id' => 'required|exists:metodologias,id',
-            'status_id' => 'required|exists:status,id',
-            'nome' => 'required|string|max:255',
-            'descricao' => 'nullable|string',
-            'data_inicio' => 'nullable|date',
-            'data_fim' => 'nullable|date',
-            'data_vencimento' => 'nullable|date',
-        ]);
+        $projeto = Projeto::create($request->validated());
 
-        $projeto = Projeto::create($validated);
-        return response()->json($projeto, 201);
+        return (new ProjetoResource($projeto))->response()->setStatusCode(201);
     }
 
     public function show(Projeto $projeto): JsonResponse
     {
-        $projeto->load(['metodologia', 'status', 'tarefas', 'users']);
-        return response()->json($projeto);
+        $projeto->load(['metodologia.etapas', 'status', 'usuarios', 'tarefas.status', 'tarefas.etapa']);
+
+        return (new ProjetoResource($projeto))->response();
     }
 
-    public function update(Request $request, Projeto $projeto): JsonResponse
+    public function update(UpdateProjetoRequest $request, Projeto $projeto): JsonResponse
     {
-        $validated = $request->validate([
-            'metodologia_id' => 'sometimes|exists:metodologias,id',
-            'status_id' => 'sometimes|exists:status,id',
-            'nome' => 'sometimes|string|max:255',
-            'descricao' => 'nullable|string',
-            'data_inicio' => 'nullable|date',
-            'data_fim' => 'nullable|date',
-            'data_vencimento' => 'nullable|date',
-        ]);
+        $projeto->update($request->validated());
 
-        $projeto->update($validated);
-        return response()->json($projeto);
+        return (new ProjetoResource($projeto))->response();
     }
 
-    public function destroy(Projeto $projeto): JsonResponse
+    public function destroy(Projeto $projeto): Response
     {
         $projeto->delete();
-        return response()->json(null, 204);
+
+        return response()->noContent();
     }
 }
