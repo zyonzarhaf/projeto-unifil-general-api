@@ -9,5 +9,6 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY --from=vendor /app/vendor ./vendor
 COPY ./ ./
-RUN composer dump-autoload --optimize
+RUN composer dump-autoload --optimize \
+    && APP_KEY=base64:dummykeyforbuildonlyxxxxxxxxxx= php artisan package:discover --ansi
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

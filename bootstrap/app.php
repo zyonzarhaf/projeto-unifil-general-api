@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\JwtFromCookie;
-use App\Http\Middleware\SetImovelRuralContext;
 use App\Http\Middleware\SetTenantContext;
 use App\Http\Middleware\VerifyJwtCsrfToken;
 use Illuminate\Foundation\Application;
@@ -20,14 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', VerifyJwtCsrfToken::class);
         $middleware->alias([
             'tenant.context' => SetTenantContext::class,
-            'imovel-rural.context' => SetImovelRuralContext::class,
         ]);
         $middleware->prependToPriorityList(
             before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            prepend: SetImovelRuralContext::class,
-        );
-        $middleware->prependToPriorityList(
-            before: SetImovelRuralContext::class,
             prepend: SetTenantContext::class,
         );
     })
