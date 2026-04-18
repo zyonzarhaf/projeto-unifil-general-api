@@ -1,0 +1,10 @@
+.env
+.env.example
+.env.backup
+.git
+.gitignore
+.idea
+.vscode
+node_modules
+tests
+storage/logs
