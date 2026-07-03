@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\CustomSorts\SortByEtapaMetodologiaDescricao;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\EtapaIndexRequest;
 use App\Http\Requests\EtapaStoreRequest;
@@ -12,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class EtapaController extends Controller
@@ -26,8 +28,13 @@ class EtapaController extends Controller
                 AllowedFilter::exact('id'),
                 AllowedFilter::partial('descricao'),
                 AllowedFilter::exact('metodologia_id'),
+                AllowedFilter::exact('ordem'),
+                AllowedFilter::exact('duracao'),
             ])
-            ->allowedSorts(['id', 'descricao', 'ordem'])
+            ->allowedSorts([
+                'id', 'descricao', 'ordem', 'duracao', 'metodologia_id',
+                AllowedSort::custom('metodologia_descricao', new SortByEtapaMetodologiaDescricao()),
+            ])
             ->defaultSort('ordem')
             ->paginate($request->input('per_page', 15))
             ->appends(request()->query());
