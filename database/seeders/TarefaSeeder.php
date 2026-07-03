@@ -7,11 +7,11 @@ use Illuminate\Support\Facades\DB;
 
 class TarefaSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
-        $statuses = DB::table('status')->where('tenant_id', $tenant_id)->pluck('id', 'descricao');
-        $projetos = DB::table('projetos')->where('tenant_id', $tenant_id)->get();
+        $statuses = DB::table('status')->where('organizacao_id', $organizacao_id)->pluck('id', 'descricao');
+        $projetos = DB::table('projetos')->where('organizacao_id', $organizacao_id)->get();
 
         $tarefasPorProjeto = [
             'Sistema de Gestão Acadêmica' => [
@@ -66,7 +66,7 @@ class TarefaSeeder extends Seeder
         foreach ($projetos as $projeto) {
             $etapas = DB::table('etapas')
                 ->where('metodologia_id', $projeto->metodologia_id)
-                ->where('tenant_id', $tenant_id)
+                ->where('organizacao_id', $organizacao_id)
                 ->orderBy('ordem')
                 ->pluck('id')
                 ->toArray();
@@ -88,7 +88,7 @@ class TarefaSeeder extends Seeder
                     'etapa_id' => $etapas[$t['etapa_idx']] ?? $etapas[0] ?? null,
                     'data_inicio' => $t['status'] !== 'Pendente' ? $projeto->data_inicio : null,
                     'data_vencimento' => $projeto->data_vencimento,
-                    'tenant_id' => $tenant_id,
+                    'organizacao_id' => $organizacao_id,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);

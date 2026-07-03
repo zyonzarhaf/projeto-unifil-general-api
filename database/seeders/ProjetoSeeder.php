@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\DB;
 
 class ProjetoSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
-        $metodologias = DB::table('metodologias')->where('tenant_id', $tenant_id)->pluck('id', 'descricao');
-        $statuses = DB::table('status')->where('tenant_id', $tenant_id)->pluck('id', 'descricao');
-        $usuarios = DB::table('tenants_usuarios')->where('tenant_id', $tenant_id)->pluck('usuario_id')->toArray();
+        $metodologias = DB::table('metodologias')->where('organizacao_id', $organizacao_id)->pluck('id', 'descricao');
+        $statuses = DB::table('status')->where('organizacao_id', $organizacao_id)->pluck('id', 'descricao');
+        $usuarios = DB::table('organizacoes_usuarios')->where('organizacao_id', $organizacao_id)->pluck('usuario_id')->toArray();
 
         $projetos = [
             [
@@ -81,7 +81,7 @@ class ProjetoSeeder extends Seeder
                 'data_inicio' => $p['data_inicio'] ?? null,
                 'data_fim' => $p['data_fim'] ?? null,
                 'data_vencimento' => $p['data_vencimento'],
-                'tenant_id' => $tenant_id,
+                'organizacao_id' => $organizacao_id,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

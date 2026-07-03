@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class MetodologiaSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
 
@@ -16,7 +16,7 @@ class MetodologiaSeeder extends Seeder
         foreach ($metodologias as $descricao) {
             DB::table('metodologias')->insert([
                 'descricao' => $descricao,
-                'tenant_id' => $tenant_id,
+                'organizacao_id' => $organizacao_id,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

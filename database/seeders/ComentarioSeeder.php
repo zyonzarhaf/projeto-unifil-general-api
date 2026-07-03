@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 
 class ComentarioSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
-        $tarefas = DB::table('tarefas')->where('tenant_id', $tenant_id)->get();
+        $tarefas = DB::table('tarefas')->where('organizacao_id', $organizacao_id)->get();
 
         $conversas = [
             [
@@ -50,7 +50,9 @@ class ComentarioSeeder extends Seeder
                 ->pluck('usuario_id')
                 ->toArray();
 
-            if (empty($membros)) continue;
+            if (empty($membros)) {
+                continue;
+            }
 
             $parentId = null;
 
@@ -63,12 +65,12 @@ class ComentarioSeeder extends Seeder
                     'user_id' => $userId,
                     'parent_id' => $isReply ? $parentId : null,
                     'conteudo' => $msg['conteudo'],
-                    'tenant_id' => $tenant_id,
+                    'organizacao_id' => $organizacao_id,
                     'created_at' => $now->copy()->addMinutes($msg['offset']),
                     'updated_at' => $now->copy()->addMinutes($msg['offset']),
                 ]);
 
-                if (!$isReply) {
+                if (! $isReply) {
                     $parentId = $id;
                 }
             }

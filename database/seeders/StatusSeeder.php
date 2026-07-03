@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class StatusSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
 
@@ -16,7 +16,7 @@ class StatusSeeder extends Seeder
         foreach ($statuses as $descricao) {
             DB::table('status')->insert([
                 'descricao' => $descricao,
-                'tenant_id' => $tenant_id,
+                'organizacao_id' => $organizacao_id,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

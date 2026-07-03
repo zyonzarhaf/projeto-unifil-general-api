@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class PapelSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
 
@@ -16,7 +16,7 @@ class PapelSeeder extends Seeder
         foreach ($papeis as $descricao) {
             DB::table('papeis')->insert([
                 'descricao' => $descricao,
-                'tenant_id' => $tenant_id,
+                'organizacao_id' => $organizacao_id,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

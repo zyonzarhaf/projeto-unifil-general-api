@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class TenantContextSwitchRequest extends FormRequest
+class OrganizacaoCtxSwitchRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -14,7 +14,7 @@ class TenantContextSwitchRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tenant_id' => 'required|integer',
+            'organizacao_id' => ['required', 'integer'],
         ];
     }
 }

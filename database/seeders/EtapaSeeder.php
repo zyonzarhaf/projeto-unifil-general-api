@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 
 class EtapaSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
-        $metodologias = DB::table('metodologias')->where('tenant_id', $tenant_id)->get();
+        $metodologias = DB::table('metodologias')->where('organizacao_id', $organizacao_id)->get();
 
         $etapasMap = [
             'Scrum' => [
@@ -47,7 +47,7 @@ class EtapaSeeder extends Seeder
                     'metodologia_id' => $met->id,
                     'ordem' => $etapa['ordem'],
                     'duracao' => $etapa['duracao'],
-                    'tenant_id' => $tenant_id,
+                    'organizacao_id' => $organizacao_id,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
