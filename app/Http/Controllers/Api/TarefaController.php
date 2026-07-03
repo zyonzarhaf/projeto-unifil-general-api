@@ -2,65 +2,77 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\CustomFilters\DateFilter;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreTarefaRequest;
-use App\Http\Requests\UpdateTarefaRequest;
+use App\Http\Requests\TarefaIndexRequest;
+use App\Http\Requests\TarefaStoreRequest;
+use App\Http\Requests\TarefaUpdateRequest;
 use App\Http\Resources\TarefaResource;
 use App\Models\Tarefa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
-use App\CustomSorts\SortByProjetoTitulo;
-use App\CustomSorts\SortByStatusDescricao;
+use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
-use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class TarefaController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(TarefaIndexRequest $request): JsonResponse
     {
-        $tarefas = QueryBuilder::for(Tarefa::class)
+        Gate::authorize('tarefas.list');
+
+        $tarefas = QueryBuilder::for(Tarefa::query()->forSelectedProjeto())
+            ->with(['projeto', 'etapa', 'status'])
             ->allowedFilters([
                 AllowedFilter::partial('titulo'),
-                AllowedFilter::exact('projeto_id'),
                 AllowedFilter::exact('status_id'),
-                AllowedFilter::exact('user_id'),
                 AllowedFilter::exact('etapa_id'),
-                AllowedFilter::partial('projeto.titulo'),
-                AllowedFilter::partial('status.descricao'),
+                AllowedFilter::custom('data_inicio', new DateFilter),
+                AllowedFilter::custom('data_fim', new DateFilter),
             ])
-            ->allowedSorts(['id', 'titulo', 'data_inicio', 'data_vencimento', AllowedSort::custom('projeto.titulo', new SortByProjetoTitulo), AllowedSort::custom('status.descricao', new SortByStatusDescricao)])
+            ->allowedSorts(['id', 'titulo', 'data_inicio', 'data_fim', 'prioridade'])
             ->defaultSort('id')
-            ->with(['projeto', 'status', 'user'])
-            ->paginate(request()->input('per_page', 15))
+            ->paginate($request->input('per_page', 15))
             ->appends(request()->query());
 
         return TarefaResource::collection($tarefas)->response();
     }
 
-    public function store(StoreTarefaRequest $request): JsonResponse
+    public function store(TarefaStoreRequest $request): JsonResponse
     {
-        $tarefa = Tarefa::create($request->validated());
+        Gate::authorize('tarefas.create');
+
+        $tarefa = (new Tarefa)->createTarefa($request);
+        $tarefa->load(['projeto', 'etapa', 'status']);
 
         return (new TarefaResource($tarefa))->response()->setStatusCode(201);
     }
 
-    public function show(Tarefa $tarefa): JsonResponse
+    public function show(int $id): JsonResponse
     {
-        $tarefa->load(['etapa', 'status', 'user', 'comentarios' => fn ($q) => $q->withTrashed()->whereNull('parent_id')->with(['replies', 'user'])]);
+        Gate::authorize('tarefas.show');
+
+        $tarefa = Tarefa::query()->forSelectedProjeto()->with(['projeto', 'etapa', 'status'])->findOrFail($id);
 
         return (new TarefaResource($tarefa))->response();
     }
 
-    public function update(UpdateTarefaRequest $request, Tarefa $tarefa): JsonResponse
+    public function update(TarefaUpdateRequest $request, int $id): JsonResponse
     {
-        $tarefa->update($request->validated());
+        Gate::authorize('tarefas.update');
+
+        $tarefa = Tarefa::query()->forSelectedProjeto()->findOrFail($id);
+        $tarefa->updateTarefa($request);
+        $tarefa->load(['projeto', 'etapa', 'status']);
 
         return (new TarefaResource($tarefa))->response();
     }
 
-    public function destroy(Tarefa $tarefa): Response
+    public function destroy(int $id): Response
     {
+        Gate::authorize('tarefas.delete');
+
+        $tarefa = Tarefa::query()->forSelectedProjeto()->findOrFail($id);
         $tarefa->delete();
 
         return response()->noContent();
