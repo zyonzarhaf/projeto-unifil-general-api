@@ -31,7 +31,7 @@ class PapelController extends Controller
     {
         Gate::authorize('papeis.create');
 
-        $papel = Papel::create($request->validated());
+        $papel = (new Papel)->createPapel($request);
 
         return (new PapelResource($papel))->response()->setStatusCode(201);
     }
@@ -50,7 +50,7 @@ class PapelController extends Controller
         Gate::authorize('papeis.update');
 
         $papel = Papel::query()->forSelectedProjeto()->findOrFail($id);
-        $papel->update($request->validated());
+        $papel->updatePapel($request);
 
         return (new PapelResource($papel))->response();
     }

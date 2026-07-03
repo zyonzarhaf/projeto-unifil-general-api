@@ -11,11 +11,13 @@ class ComentarioResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'tarefa_id' => $this->tarefa_id,
-            'usuario_id' => $this->usuario_id,
             'parent_id' => $this->parent_id,
             'conteudo' => $this->conteudo,
             'created_at' => $this->created_at?->toISOString(),
+            'tarefa' => $this->whenLoaded('tarefa', fn () => [
+                'id' => $this->tarefa->id,
+                'titulo' => $this->tarefa->titulo,
+            ]),
             'usuario' => $this->whenLoaded('usuario', fn () => [
                 'id' => $this->usuario->id,
                 'nome' => $this->usuario->nome,

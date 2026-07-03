@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Http\Requests\MetodologiaStoreRequest;
+use App\Http\Requests\MetodologiaUpdateRequest;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Metodologia extends OrganizacaoModel
@@ -29,5 +31,21 @@ class Metodologia extends OrganizacaoModel
     public function etapas(): HasMany
     {
         return $this->hasMany(Etapa::class);
+    }
+
+    public function createMetodologia(MetodologiaStoreRequest $request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
+    }
+
+    public function updateMetodologia(MetodologiaUpdateRequest $request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
     }
 }

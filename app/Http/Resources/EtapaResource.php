@@ -11,7 +11,6 @@ class EtapaResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'metodologia_id' => $this->metodologia_id,
             'descricao' => $this->descricao,
             'ordem' => $this->ordem,
             'duracao' => $this->duracao,

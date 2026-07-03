@@ -31,7 +31,7 @@ class StatusController extends Controller
     {
         Gate::authorize('status.create');
 
-        $status = Status::create($request->validated());
+        $status = (new Status)->createStatus($request);
 
         return (new StatusResource($status))->response()->setStatusCode(201);
     }
@@ -50,7 +50,7 @@ class StatusController extends Controller
         Gate::authorize('status.update');
 
         $status = Status::query()->forSelectedProjeto()->findOrFail($id);
-        $status->update($request->validated());
+        $status->updateStatus($request);
 
         return (new StatusResource($status))->response();
     }

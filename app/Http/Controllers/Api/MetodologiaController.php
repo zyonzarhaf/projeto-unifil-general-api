@@ -31,7 +31,7 @@ class MetodologiaController extends Controller
     {
         Gate::authorize('metodologias.create');
 
-        $metodologia = Metodologia::create($request->validated());
+        $metodologia = (new Metodologia)->createMetodologia($request);
 
         return (new MetodologiaResource($metodologia))->response()->setStatusCode(201);
     }
@@ -50,7 +50,7 @@ class MetodologiaController extends Controller
         Gate::authorize('metodologias.update');
 
         $metodologia = Metodologia::query()->findOrFail($id);
-        $metodologia->update($request->validated());
+        $metodologia->updateMetodologia($request);
 
         return (new MetodologiaResource($metodologia))->response();
     }

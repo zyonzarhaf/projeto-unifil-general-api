@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Http\Requests\StatusStoreRequest;
+use App\Http\Requests\StatusUpdateRequest;
 use App\Models\Traits\FiltersByProjeto;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,5 +33,21 @@ class Status extends OrganizacaoModel
     public function tarefas(): HasMany
     {
         return $this->hasMany(Tarefa::class);
+    }
+
+    public function createStatus(StatusStoreRequest $request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
+    }
+
+    public function updateStatus(StatusUpdateRequest $request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
     }
 }
