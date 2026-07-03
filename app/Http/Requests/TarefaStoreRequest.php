@@ -19,8 +19,8 @@ class TarefaStoreRequest extends FormRequest
             'status_id' => ['nullable', 'exists:status,id'],
             'titulo' => ['required', 'string', 'max:255'],
             'descricao' => ['nullable', 'string'],
-            'data_inicio' => ['nullable', 'date'],
-            'data_fim' => ['nullable', 'date'],
+            'data_inicio' => ['nullable', 'date_format:Y-m-d'],
+            'data_fim' => ['nullable', 'date_format:Y-m-d'],
             'prioridade' => ['nullable', 'string', 'max:50'],
         ];
     }

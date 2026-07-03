@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\EtapaIndexRequest;
 use App\Http\Requests\EtapaStoreRequest;
 use App\Http\Requests\EtapaUpdateRequest;
 use App\Http\Resources\EtapaResource;
 use App\Models\Etapa;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -16,7 +16,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class EtapaController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(EtapaIndexRequest $request): JsonResponse
     {
         Gate::authorize('etapas.list');
 

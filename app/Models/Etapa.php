@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Http\Requests\EtapaStoreRequest;
+use App\Http\Requests\EtapaUpdateRequest;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -10,6 +12,7 @@ class Etapa extends OrganizacaoModel
     protected $table = 'etapas';
 
     protected $fillable = [
+        'organizacao_id',
         'metodologia_id',
         'descricao',
         'ordem',
@@ -26,7 +29,7 @@ class Etapa extends OrganizacaoModel
         return $this->hasMany(Tarefa::class);
     }
 
-    public function createEtapa($request): self
+    public function createEtapa(EtapaStoreRequest $request): self
     {
         $this->fill($request->validated());
         $this->save();
@@ -34,7 +37,7 @@ class Etapa extends OrganizacaoModel
         return $this;
     }
 
-    public function updateEtapa($request): self
+    public function updateEtapa(EtapaUpdateRequest $request): self
     {
         $this->fill($request->validated());
         $this->save();

@@ -19,11 +19,15 @@ class ProjetoIndexRequest extends FormRequest
             'filter.data_inicio' => ['sometimes', new DateOrDateRange],
             'filter.data_fim' => ['sometimes', new DateOrDateRange],
             'filter.data_vencimento' => ['sometimes', new DateOrDateRange],
+            'filter.metodologia' => 'sometimes|string',
+            'filter.status' => 'sometimes|string',
             'sort' => [
                 'sometimes',
                 'string',
-                'regex:/^-?(id|titulo|data_inicio|data_fim)$/',
+                'regex:/^-?(id|titulo|data_inicio|data_fim|metodologia|status)$/',
             ],
+            'per_page' => 'sometimes|integer|min:1|max:10000',
+            'page' => 'sometimes|integer|min:1',
         ];
     }
 }

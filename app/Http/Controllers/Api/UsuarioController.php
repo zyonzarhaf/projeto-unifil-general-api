@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UsuarioIndexRequest;
 use App\Http\Requests\UsuarioStoreRequest;
 use App\Http\Requests\UsuarioUpdateRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -16,7 +16,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class UsuarioController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(UsuarioIndexRequest $request): JsonResponse
     {
         Gate::authorize('usuarios.list');
 

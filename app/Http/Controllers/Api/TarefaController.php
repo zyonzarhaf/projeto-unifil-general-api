@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\CustomFilters\DateFilter;
+use App\CustomSorts\SortByEtapaDescricao;
+use App\CustomSorts\SortByStatusDescricao;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TarefaIndexRequest;
 use App\Http\Requests\TarefaStoreRequest;
@@ -13,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class TarefaController extends Controller
@@ -29,8 +32,26 @@ class TarefaController extends Controller
                 AllowedFilter::exact('etapa_id'),
                 AllowedFilter::custom('data_inicio', new DateFilter),
                 AllowedFilter::custom('data_fim', new DateFilter),
+                AllowedFilter::callback(
+                    'etapa',
+                    fn ($query, $value) => $query->whereHas(
+                        'etapa',
+                        fn ($q) => $q->whereRaw('LOWER(descricao) LIKE ?', ['%'.mb_strtolower($value).'%'])
+                    )
+                ),
+                AllowedFilter::callback(
+                    'status',
+                    fn ($query, $value) => $query->whereHas(
+                        'status',
+                        fn ($q) => $q->whereRaw('LOWER(descricao) LIKE ?', ['%'.mb_strtolower($value).'%'])
+                    )
+                ),
             ])
-            ->allowedSorts(['id', 'titulo', 'data_inicio', 'data_fim', 'prioridade'])
+            ->allowedSorts([
+                'id', 'titulo', 'data_inicio', 'data_fim', 'prioridade',
+                AllowedSort::custom('etapa', new SortByEtapaDescricao),
+                AllowedSort::custom('status', new SortByStatusDescricao),
+            ])
             ->defaultSort('id')
             ->paginate($request->input('per_page', 15))
             ->appends(request()->query());

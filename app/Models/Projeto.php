@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Http\Requests\ProjetoStoreRequest;
+use App\Http\Requests\ProjetoUpdateRequest;
 use App\Models\Traits\FiltersByProjeto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +17,7 @@ class Projeto extends OrganizacaoModel
     protected $table = 'projetos';
 
     protected $fillable = [
+        'organizacao_id',
         'metodologia_id',
         'status_id',
         'titulo',
@@ -68,7 +71,7 @@ class Projeto extends OrganizacaoModel
         }
     }
 
-    public function createProjeto($request): self
+    public function createProjeto(ProjetoStoreRequest $request): self
     {
         $this->fill($request->validated());
         $this->save();
@@ -76,7 +79,7 @@ class Projeto extends OrganizacaoModel
         return $this;
     }
 
-    public function updateProjeto($request): self
+    public function updateProjeto(ProjetoUpdateRequest $request): self
     {
         $this->fill($request->validated());
         $this->save();

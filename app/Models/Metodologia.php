@@ -9,6 +9,7 @@ class Metodologia extends OrganizacaoModel
     protected $table = 'metodologias';
 
     protected $fillable = [
+        'organizacao_id',
         'descricao',
         'canvas_state',
     ];

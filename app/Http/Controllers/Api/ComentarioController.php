@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ComentarioIndexRequest;
 use App\Http\Requests\ComentarioStoreRequest;
 use App\Http\Requests\ComentarioUpdateRequest;
 use App\Http\Resources\ComentarioResource;
 use App\Models\Comentario;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -16,7 +16,7 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class ComentarioController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(ComentarioIndexRequest $request): JsonResponse
     {
         Gate::authorize('comentarios.list');
 

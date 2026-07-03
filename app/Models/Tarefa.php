@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Http\Requests\TarefaStoreRequest;
+use App\Http\Requests\TarefaUpdateRequest;
 use App\Models\Traits\FiltersByProjeto;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,6 +15,7 @@ class Tarefa extends OrganizacaoModel
     protected $table = 'tarefas';
 
     protected $fillable = [
+        'organizacao_id',
         'projeto_id',
         'etapa_id',
         'status_id',
@@ -51,7 +54,7 @@ class Tarefa extends OrganizacaoModel
         return $this->hasMany(Comentario::class);
     }
 
-    public function createTarefa($request): self
+    public function createTarefa(TarefaStoreRequest $request): self
     {
         $this->fill($request->validated());
         $this->save();
@@ -59,7 +62,7 @@ class Tarefa extends OrganizacaoModel
         return $this;
     }
 
-    public function updateTarefa($request): self
+    public function updateTarefa(TarefaUpdateRequest $request): self
     {
         $this->fill($request->validated());
         $this->save();

@@ -20,11 +20,15 @@ class TarefaIndexRequest extends FormRequest
             'filter.etapa_id' => 'sometimes|integer',
             'filter.data_inicio' => ['sometimes', new DateOrDateRange],
             'filter.data_fim' => ['sometimes', new DateOrDateRange],
+            'filter.etapa' => 'sometimes|string',
+            'filter.status' => 'sometimes|string',
             'sort' => [
                 'sometimes',
                 'string',
-                'regex:/^-?(id|titulo|data_inicio|data_fim|prioridade)$/',
+                'regex:/^-?(id|titulo|data_inicio|data_fim|prioridade|etapa|status)$/',
             ],
+            'per_page' => 'sometimes|integer|min:1|max:10000',
+            'page' => 'sometimes|integer|min:1',
         ];
     }
 }

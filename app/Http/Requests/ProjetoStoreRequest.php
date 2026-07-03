@@ -18,9 +18,9 @@ class ProjetoStoreRequest extends FormRequest
             'status_id' => ['nullable', 'exists:status,id'],
             'titulo' => ['required', 'string', 'max:255'],
             'descricao' => ['nullable', 'string'],
-            'data_inicio' => ['nullable', 'date'],
-            'data_fim' => ['nullable', 'date'],
-            'data_vencimento' => ['nullable', 'date'],
+            'data_inicio' => ['nullable', 'date_format:Y-m-d'],
+            'data_fim' => ['nullable', 'date_format:Y-m-d'],
+            'data_vencimento' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 }

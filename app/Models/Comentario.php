@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Http\Requests\ComentarioStoreRequest;
+use App\Http\Requests\ComentarioUpdateRequest;
 use App\Models\Traits\FiltersByProjeto;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +16,7 @@ class Comentario extends OrganizacaoModel
     protected $table = 'comentarios';
 
     protected $fillable = [
+        'organizacao_id',
         'tarefa_id',
         'usuario_id',
         'projeto_id',
@@ -41,7 +44,7 @@ class Comentario extends OrganizacaoModel
         return $this->hasMany(self::class, 'parent_id');
     }
 
-    public function createComentario($request): self
+    public function createComentario(ComentarioStoreRequest $request): self
     {
         $this->fill($request->validated());
         $this->usuario_id = $request->user()->id;
@@ -50,7 +53,7 @@ class Comentario extends OrganizacaoModel
         return $this;
     }
 
-    public function updateComentario($request): self
+    public function updateComentario(ComentarioUpdateRequest $request): self
     {
         $this->fill($request->validated());
         $this->save();

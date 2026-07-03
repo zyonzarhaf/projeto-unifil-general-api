@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Traits\FiltersByProjeto;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Status extends OrganizacaoModel
 {
@@ -11,7 +13,23 @@ class Status extends OrganizacaoModel
     protected $table = 'status';
 
     protected $fillable = [
+        'organizacao_id',
         'projeto_id',
         'descricao',
     ];
+
+    public function projeto(): BelongsTo
+    {
+        return $this->belongsTo(Projeto::class);
+    }
+
+    public function projetos(): HasMany
+    {
+        return $this->hasMany(Projeto::class);
+    }
+
+    public function tarefas(): HasMany
+    {
+        return $this->hasMany(Tarefa::class);
+    }
 }

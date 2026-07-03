@@ -24,6 +24,7 @@ class ProjetoResource extends JsonResource
                 'id' => $this->status->id,
                 'descricao' => $this->status->descricao,
             ]),
+            'tarefas_count' => $this->when(isset($this->tarefas_count), $this->tarefas_count),
         ];
     }
 }
