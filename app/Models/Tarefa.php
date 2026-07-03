@@ -19,6 +19,7 @@ class Tarefa extends OrganizacaoModel
         'projeto_id',
         'etapa_id',
         'status_id',
+        'usuario_id',
         'titulo',
         'descricao',
         'data_inicio',
@@ -47,6 +48,11 @@ class Tarefa extends OrganizacaoModel
     public function status(): BelongsTo
     {
         return $this->belongsTo(Status::class);
+    }
+
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(Usuario::class);
     }
 
     public function comentarios(): HasMany
