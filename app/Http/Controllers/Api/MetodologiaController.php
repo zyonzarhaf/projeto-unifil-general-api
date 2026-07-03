@@ -11,6 +11,7 @@ use App\Models\Metodologia;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class MetodologiaController extends Controller
@@ -20,6 +21,10 @@ class MetodologiaController extends Controller
         Gate::authorize('metodologias.list');
 
         $items = QueryBuilder::for(Metodologia::query())
+            ->withCount('etapas')
+            ->allowedFilters([
+                AllowedFilter::exact('id'),
+            ])
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
             ->get();
@@ -32,6 +37,7 @@ class MetodologiaController extends Controller
         Gate::authorize('metodologias.create');
 
         $metodologia = (new Metodologia)->createMetodologia($request);
+        $metodologia->loadCount('etapas');
 
         return (new MetodologiaResource($metodologia))->response()->setStatusCode(201);
     }
@@ -40,7 +46,7 @@ class MetodologiaController extends Controller
     {
         Gate::authorize('metodologias.show');
 
-        $metodologia = Metodologia::query()->findOrFail($id);
+        $metodologia = Metodologia::query()->withCount('etapas')->findOrFail($id);
 
         return (new MetodologiaResource($metodologia))->response();
     }
@@ -51,6 +57,7 @@ class MetodologiaController extends Controller
 
         $metodologia = Metodologia::query()->findOrFail($id);
         $metodologia->updateMetodologia($request);
+        $metodologia->loadCount('etapas');
 
         return (new MetodologiaResource($metodologia))->response();
     }

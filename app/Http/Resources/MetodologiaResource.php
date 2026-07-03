@@ -12,6 +12,7 @@ class MetodologiaResource extends JsonResource
         return [
             'id' => $this->id,
             'descricao' => $this->descricao,
+            'etapas_count' => $this->when(isset($this->etapas_count), $this->etapas_count),
         ];
     }
 }
