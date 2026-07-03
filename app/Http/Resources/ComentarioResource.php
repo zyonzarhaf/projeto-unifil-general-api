@@ -12,14 +12,14 @@ class ComentarioResource extends JsonResource
         return [
             'id' => $this->id,
             'tarefa_id' => $this->tarefa_id,
-            'user_id' => $this->user_id,
+            'usuario_id' => $this->usuario_id,
             'parent_id' => $this->parent_id,
             'conteudo' => $this->conteudo,
-            'deleted_at' => $this->deleted_at,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
-            'user' => new UsuarioResource($this->whenLoaded('user')),
-            'replies' => ComentarioResource::collection($this->whenLoaded('replies')),
+            'created_at' => $this->created_at?->toISOString(),
+            'usuario' => $this->whenLoaded('usuario', fn () => [
+                'id' => $this->usuario->id,
+                'nome' => $this->usuario->nome,
+            ]),
         ];
     }
 }

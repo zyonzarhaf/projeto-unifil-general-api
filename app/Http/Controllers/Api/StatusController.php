@@ -3,49 +3,63 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreStatusRequest;
-use App\Http\Requests\UpdateStatusRequest;
+use App\Http\Requests\StatusStoreRequest;
+use App\Http\Requests\StatusUpdateRequest;
 use App\Http\Resources\StatusResource;
 use App\Models\Status;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class StatusController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $status = QueryBuilder::for(Status::class)
-            ->allowedFilters(['descricao'])
+        Gate::authorize('status.list');
+
+        $items = QueryBuilder::for(Status::query()->forSelectedProjeto())
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
-            ->paginate(request()->input('per_page', 15))
-            ->appends(request()->query());
+            ->get();
 
-        return StatusResource::collection($status)->response();
+        return StatusResource::collection($items)->response();
     }
 
-    public function store(StoreStatusRequest $request): JsonResponse
+    public function store(StatusStoreRequest $request): JsonResponse
     {
+        Gate::authorize('status.create');
+
         $status = Status::create($request->validated());
 
         return (new StatusResource($status))->response()->setStatusCode(201);
     }
 
-    public function show(Status $status): JsonResponse
+    public function show(int $id): JsonResponse
     {
+        Gate::authorize('status.show');
+
+        $status = Status::query()->forSelectedProjeto()->findOrFail($id);
+
         return (new StatusResource($status))->response();
     }
 
-    public function update(UpdateStatusRequest $request, Status $status): JsonResponse
+    public function update(StatusUpdateRequest $request, int $id): JsonResponse
     {
+        Gate::authorize('status.update');
+
+        $status = Status::query()->forSelectedProjeto()->findOrFail($id);
         $status->update($request->validated());
 
         return (new StatusResource($status))->response();
     }
 
-    public function destroy(Status $status): Response
+    public function destroy(int $id): Response
     {
+        Gate::authorize('status.delete');
+
+        $status = Status::query()->forSelectedProjeto()->findOrFail($id);
         $status->delete();
 
         return response()->noContent();

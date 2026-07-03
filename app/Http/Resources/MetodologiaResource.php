@@ -12,7 +12,6 @@ class MetodologiaResource extends JsonResource
         return [
             'id' => $this->id,
             'descricao' => $this->descricao,
-            'etapas' => EtapaResource::collection($this->whenLoaded('etapas')),
         ];
     }
 }

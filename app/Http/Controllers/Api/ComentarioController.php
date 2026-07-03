@@ -3,53 +3,69 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreComentarioRequest;
-use App\Http\Requests\UpdateComentarioRequest;
+use App\Http\Requests\ComentarioStoreRequest;
+use App\Http\Requests\ComentarioUpdateRequest;
 use App\Http\Resources\ComentarioResource;
 use App\Models\Comentario;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class ComentarioController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $comentarios = QueryBuilder::for(Comentario::class)
-            ->allowedFilters([
-                AllowedFilter::exact('tarefa_id'),
-                AllowedFilter::exact('user_id'),
-            ])
-            ->allowedSorts(['id', 'conteudo', 'created_at'])
+        Gate::authorize('comentarios.list');
+
+        $comentarios = QueryBuilder::for(Comentario::query()->forSelectedProjeto())
+            ->with(['tarefa', 'usuario'])
+            ->allowedFilters([AllowedFilter::exact('tarefa_id')])
+            ->allowedSorts(['id', 'created_at'])
             ->defaultSort('-created_at')
-            ->paginate(request()->input('per_page', 15))
+            ->paginate($request->input('per_page', 15))
             ->appends(request()->query());
 
         return ComentarioResource::collection($comentarios)->response();
     }
 
-    public function store(StoreComentarioRequest $request): JsonResponse
+    public function store(ComentarioStoreRequest $request): JsonResponse
     {
-        $comentario = Comentario::create($request->validated());
+        Gate::authorize('comentarios.create');
+
+        $comentario = (new Comentario)->createComentario($request);
+        $comentario->load(['tarefa', 'usuario']);
 
         return (new ComentarioResource($comentario))->response()->setStatusCode(201);
     }
 
-    public function show(Comentario $comentario): JsonResponse
+    public function show(int $id): JsonResponse
     {
-        return (new ComentarioResource($comentario))->response();
-    }
+        Gate::authorize('comentarios.show');
 
-    public function update(UpdateComentarioRequest $request, Comentario $comentario): JsonResponse
-    {
-        $comentario->update($request->validated());
+        $comentario = Comentario::query()->forSelectedProjeto()->with(['tarefa', 'usuario'])->findOrFail($id);
 
         return (new ComentarioResource($comentario))->response();
     }
 
-    public function destroy(Comentario $comentario): Response
+    public function update(ComentarioUpdateRequest $request, int $id): JsonResponse
     {
+        Gate::authorize('comentarios.update');
+
+        $comentario = Comentario::query()->forSelectedProjeto()->findOrFail($id);
+        $comentario->updateComentario($request);
+        $comentario->load(['tarefa', 'usuario']);
+
+        return (new ComentarioResource($comentario))->response();
+    }
+
+    public function destroy(int $id): Response
+    {
+        Gate::authorize('comentarios.delete');
+
+        $comentario = Comentario::query()->forSelectedProjeto()->findOrFail($id);
         $comentario->delete();
 
         return response()->noContent();

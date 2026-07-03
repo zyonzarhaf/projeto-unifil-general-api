@@ -11,13 +11,14 @@ class EtapaResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'descricao' => $this->descricao,
             'metodologia_id' => $this->metodologia_id,
-            'duracao' => $this->duracao,
+            'descricao' => $this->descricao,
             'ordem' => $this->ordem,
-            'data_inicio' => $this->data_inicio,
-            'data_fim' => $this->data_fim,
-            'metodologia' => new MetodologiaResource($this->whenLoaded('metodologia')),
+            'duracao' => $this->duracao,
+            'metodologia' => $this->whenLoaded('metodologia', fn () => [
+                'id' => $this->metodologia->id,
+                'descricao' => $this->metodologia->descricao,
+            ]),
         ];
     }
 }

@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdatePapelRequest extends FormRequest
+class MetodologiaUpdateRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -14,7 +14,7 @@ class UpdatePapelRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'descricao' => 'sometimes|required|string|max:255',
+            'descricao' => ['required', 'string', 'max:100'],
         ];
     }
 }

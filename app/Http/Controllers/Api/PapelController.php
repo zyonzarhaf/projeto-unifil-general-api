@@ -3,49 +3,63 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StorePapelRequest;
-use App\Http\Requests\UpdatePapelRequest;
+use App\Http\Requests\PapelStoreRequest;
+use App\Http\Requests\PapelUpdateRequest;
 use App\Http\Resources\PapelResource;
 use App\Models\Papel;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class PapelController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $papeis = QueryBuilder::for(Papel::class)
-            ->allowedFilters(['descricao'])
+        Gate::authorize('papeis.list');
+
+        $items = QueryBuilder::for(Papel::query()->forSelectedProjeto())
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
-            ->paginate(request()->input('per_page', 15))
-            ->appends(request()->query());
+            ->get();
 
-        return PapelResource::collection($papeis)->response();
+        return PapelResource::collection($items)->response();
     }
 
-    public function store(StorePapelRequest $request): JsonResponse
+    public function store(PapelStoreRequest $request): JsonResponse
     {
+        Gate::authorize('papeis.create');
+
         $papel = Papel::create($request->validated());
 
         return (new PapelResource($papel))->response()->setStatusCode(201);
     }
 
-    public function show(Papel $papel): JsonResponse
+    public function show(int $id): JsonResponse
     {
+        Gate::authorize('papeis.show');
+
+        $papel = Papel::query()->forSelectedProjeto()->findOrFail($id);
+
         return (new PapelResource($papel))->response();
     }
 
-    public function update(UpdatePapelRequest $request, Papel $papel): JsonResponse
+    public function update(PapelUpdateRequest $request, int $id): JsonResponse
     {
+        Gate::authorize('papeis.update');
+
+        $papel = Papel::query()->forSelectedProjeto()->findOrFail($id);
         $papel->update($request->validated());
 
         return (new PapelResource($papel))->response();
     }
 
-    public function destroy(Papel $papel): Response
+    public function destroy(int $id): Response
     {
+        Gate::authorize('papeis.delete');
+
+        $papel = Papel::query()->forSelectedProjeto()->findOrFail($id);
         $papel->delete();
 
         return response()->noContent();

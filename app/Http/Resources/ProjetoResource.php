@@ -11,18 +11,19 @@ class ProjetoResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'metodologia_id' => $this->metodologia_id,
-            'status_id' => $this->status_id,
             'titulo' => $this->titulo,
             'descricao' => $this->descricao,
-            'data_inicio' => $this->data_inicio,
-            'data_fim' => $this->data_fim,
-            'data_vencimento' => $this->data_vencimento,
-            'metodologia' => new MetodologiaResource($this->whenLoaded('metodologia')),
-            'status' => new StatusResource($this->whenLoaded('status')),
-            'tarefas' => TarefaResource::collection($this->whenLoaded('tarefas')),
-            'usuarios' => UsuarioResource::collection($this->whenLoaded('usuarios')),
-            'tarefas_count' => $this->when(isset($this->tarefas_count), $this->tarefas_count),
+            'data_inicio' => $this->data_inicio?->toDateString(),
+            'data_fim' => $this->data_fim?->toDateString(),
+            'data_vencimento' => $this->data_vencimento?->toDateString(),
+            'metodologia' => $this->whenLoaded('metodologia', fn () => [
+                'id' => $this->metodologia->id,
+                'descricao' => $this->metodologia->descricao,
+            ]),
+            'status' => $this->whenLoaded('status', fn () => [
+                'id' => $this->status->id,
+                'descricao' => $this->status->descricao,
+            ]),
         ];
     }
 }
