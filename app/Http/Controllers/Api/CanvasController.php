@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CanvasUpdateRequest;
 use App\Models\Metodologia;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class CanvasController extends Controller
@@ -24,20 +24,13 @@ class CanvasController extends Controller
         ]);
     }
 
-    public function update(Request $request, int $metodologia): JsonResponse
+    public function update(CanvasUpdateRequest $request, int $metodologia): JsonResponse
     {
         Gate::authorize('metodologias.update');
 
         $model = Metodologia::query()->findOrFail($metodologia);
 
-        $validated = $request->validate([
-            'canvas_state' => ['required', 'array'],
-            'canvas_state.nodes' => ['present', 'array'],
-            'canvas_state.edges' => ['present', 'array'],
-            'canvas_state.viewport' => ['nullable', 'array'],
-        ]);
-
-        $model->update(['canvas_state' => $validated['canvas_state']]);
+        $model->update(['canvas_state' => $request->validated()['canvas_state']]);
 
         return response()->json([
             'data' => [
