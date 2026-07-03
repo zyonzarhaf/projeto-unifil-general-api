@@ -17,6 +17,7 @@ class EtapaIndexRequest extends FormRequest
             'filter.id' => 'sometimes|string',
             'filter.descricao' => 'sometimes|string',
             'filter.metodologia_id' => 'sometimes|integer',
+            'filter.metodologia.descricao' => 'sometimes|string',
             'filter.ordem' => 'sometimes|integer',
             'filter.duracao' => 'sometimes|integer',
             'sort' => [

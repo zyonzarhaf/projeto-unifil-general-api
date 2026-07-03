@@ -30,6 +30,13 @@ class EtapaController extends Controller
                 AllowedFilter::exact('metodologia_id'),
                 AllowedFilter::exact('ordem'),
                 AllowedFilter::exact('duracao'),
+                AllowedFilter::callback(
+                    'metodologia.descricao',
+                    fn ($query, $value) => $query->whereHas(
+                        'metodologia',
+                        fn ($q) => $q->whereRaw('LOWER(descricao) LIKE ?', ['%'.mb_strtolower($value).'%'])
+                    )
+                ),
             ])
             ->allowedSorts([
                 'id', 'descricao', 'ordem', 'duracao', 'metodologia_id',
