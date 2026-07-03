@@ -11,7 +11,10 @@ trait FiltersByProjeto
         $projetoId = static::getSelectedProjetoId();
 
         if ($projetoId) {
-            $builder->where($this->getTable().'.projeto_id', $projetoId);
+            $builder->where(function (Builder $query) use ($projetoId) {
+                $query->where($this->getTable().'.projeto_id', $projetoId)
+                    ->orWhereNull($this->getTable().'.projeto_id');
+            });
         }
     }
 
