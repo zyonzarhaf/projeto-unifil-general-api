@@ -28,6 +28,7 @@ class ProjetoCtxController extends Controller
         $projetos = QueryBuilder::for(Projeto::query())
             ->with(['metodologia'])
             ->allowedFilters([
+                AllowedFilter::exact('id'),
                 AllowedFilter::partial('titulo'),
             ])
             ->allowedSorts(['id', 'titulo'])

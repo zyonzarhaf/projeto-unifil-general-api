@@ -23,6 +23,7 @@ class EtapaController extends Controller
         $etapas = QueryBuilder::for(Etapa::query())
             ->with(['metodologia'])
             ->allowedFilters([
+                AllowedFilter::exact('id'),
                 AllowedFilter::partial('descricao'),
                 AllowedFilter::exact('metodologia_id'),
             ])

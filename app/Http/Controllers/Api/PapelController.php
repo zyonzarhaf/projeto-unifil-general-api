@@ -11,6 +11,7 @@ use App\Models\Papel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class PapelController extends Controller
@@ -20,6 +21,9 @@ class PapelController extends Controller
         Gate::authorize('papeis.list');
 
         $items = QueryBuilder::for(Papel::query()->forSelectedProjeto())
+            ->allowedFilters([
+                AllowedFilter::exact('id'),
+            ])
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
             ->get();

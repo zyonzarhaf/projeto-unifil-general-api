@@ -14,6 +14,7 @@ class UsuarioIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'filter.id' => 'sometimes|string',
             'filter.nome' => 'sometimes|string',
             'filter.sobrenome' => 'sometimes|string',
             'filter.email' => 'sometimes|string',

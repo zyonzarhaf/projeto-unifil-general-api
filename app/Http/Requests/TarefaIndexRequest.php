@@ -15,6 +15,7 @@ class TarefaIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'filter.id' => 'sometimes|string',
             'filter.titulo' => 'sometimes|string',
             'filter.status_id' => 'sometimes|integer',
             'filter.etapa_id' => 'sometimes|integer',

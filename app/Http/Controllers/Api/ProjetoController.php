@@ -28,6 +28,7 @@ class ProjetoController extends Controller
             ->with(['metodologia', 'status'])
             ->withCount('tarefas')
             ->allowedFilters([
+                AllowedFilter::exact('id'),
                 AllowedFilter::partial('titulo'),
                 AllowedFilter::custom('data_inicio', new DateFilter),
                 AllowedFilter::custom('data_fim', new DateFilter),

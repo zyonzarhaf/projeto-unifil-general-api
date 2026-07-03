@@ -15,6 +15,7 @@ class ProjetoIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'filter.id' => 'sometimes|string',
             'filter.titulo' => 'sometimes|string',
             'filter.data_inicio' => ['sometimes', new DateOrDateRange],
             'filter.data_fim' => ['sometimes', new DateOrDateRange],

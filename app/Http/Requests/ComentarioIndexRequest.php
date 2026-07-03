@@ -14,6 +14,7 @@ class ComentarioIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'filter.id' => 'sometimes|string',
             'filter.tarefa_id' => 'sometimes|integer',
             'sort' => [
                 'sometimes',

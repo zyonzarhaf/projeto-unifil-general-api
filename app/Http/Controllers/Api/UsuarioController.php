@@ -25,6 +25,7 @@ class UsuarioController extends Controller
         $usuarios = QueryBuilder::for($query)
             ->with(['roles'])
             ->allowedFilters([
+                AllowedFilter::exact('id'),
                 AllowedFilter::partial('nome'),
                 AllowedFilter::partial('sobrenome'),
                 AllowedFilter::partial('email'),

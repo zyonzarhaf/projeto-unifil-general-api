@@ -25,6 +25,7 @@ class OrganizacaoCtxController extends Controller
 
         $organizacoes = QueryBuilder::for($usuario->organizacoes())
             ->allowedFilters([
+                AllowedFilter::exact('id'),
                 AllowedFilter::partial('nome'),
             ])
             ->allowedSorts(['id', 'nome'])

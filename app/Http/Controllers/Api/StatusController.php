@@ -11,6 +11,7 @@ use App\Models\Status;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class StatusController extends Controller
@@ -20,6 +21,9 @@ class StatusController extends Controller
         Gate::authorize('status.list');
 
         $items = QueryBuilder::for(Status::query()->forSelectedProjeto())
+            ->allowedFilters([
+                AllowedFilter::exact('id'),
+            ])
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
             ->get();

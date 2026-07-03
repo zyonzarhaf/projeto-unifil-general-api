@@ -14,6 +14,7 @@ class EtapaIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'filter.id' => 'sometimes|string',
             'filter.descricao' => 'sometimes|string',
             'filter.metodologia_id' => 'sometimes|integer',
             'sort' => [

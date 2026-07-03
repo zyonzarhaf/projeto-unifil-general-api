@@ -22,7 +22,7 @@ class ComentarioController extends Controller
 
         $comentarios = QueryBuilder::for(Comentario::query()->forSelectedProjeto())
             ->with(['tarefa', 'usuario'])
-            ->allowedFilters([AllowedFilter::exact('tarefa_id')])
+            ->allowedFilters([AllowedFilter::exact('id'), AllowedFilter::exact('tarefa_id')])
             ->allowedSorts(['id', 'created_at'])
             ->defaultSort('-created_at')
             ->paginate($request->input('per_page', 15))
