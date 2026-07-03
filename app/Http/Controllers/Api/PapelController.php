@@ -23,6 +23,7 @@ class PapelController extends Controller
         $items = QueryBuilder::for(Papel::query()->forSelectedProjeto())
             ->allowedFilters([
                 AllowedFilter::exact('id'),
+                AllowedFilter::partial('descricao'),
             ])
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
