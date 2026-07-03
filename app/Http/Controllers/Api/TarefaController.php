@@ -25,8 +25,9 @@ class TarefaController extends Controller
         Gate::authorize('tarefas.list');
 
         $tarefas = QueryBuilder::for(Tarefa::query()->forSelectedProjeto())
-            ->with(['projeto', 'etapa', 'status'])
+            ->with(['projeto', 'etapa', 'status', 'usuario'])
             ->allowedFilters([
+                AllowedFilter::exact('id'),
                 AllowedFilter::partial('titulo'),
                 AllowedFilter::exact('status_id'),
                 AllowedFilter::exact('etapa_id'),
@@ -64,7 +65,7 @@ class TarefaController extends Controller
         Gate::authorize('tarefas.create');
 
         $tarefa = (new Tarefa)->createTarefa($request);
-        $tarefa->load(['projeto', 'etapa', 'status']);
+        $tarefa->load(['projeto', 'etapa', 'status', 'usuario']);
 
         return (new TarefaResource($tarefa))->response()->setStatusCode(201);
     }
@@ -73,7 +74,7 @@ class TarefaController extends Controller
     {
         Gate::authorize('tarefas.show');
 
-        $tarefa = Tarefa::query()->forSelectedProjeto()->with(['projeto', 'etapa', 'status'])->findOrFail($id);
+        $tarefa = Tarefa::query()->forSelectedProjeto()->with(['projeto', 'etapa', 'status', 'usuario'])->findOrFail($id);
 
         return (new TarefaResource($tarefa))->response();
     }
@@ -84,7 +85,7 @@ class TarefaController extends Controller
 
         $tarefa = Tarefa::query()->forSelectedProjeto()->findOrFail($id);
         $tarefa->updateTarefa($request);
-        $tarefa->load(['projeto', 'etapa', 'status']);
+        $tarefa->load(['projeto', 'etapa', 'status', 'usuario']);
 
         return (new TarefaResource($tarefa))->response();
     }

@@ -17,6 +17,7 @@ class TarefaUpdateRequest extends FormRequest
             'projeto_id' => ['required', 'exists:projetos,id'],
             'etapa_id' => ['nullable', 'exists:etapas,id'],
             'status_id' => ['nullable', 'exists:status,id'],
+            'usuario_id' => ['nullable', 'exists:usuarios,id'],
             'titulo' => ['required', 'string', 'max:255'],
             'descricao' => ['nullable', 'string'],
             'data_inicio' => ['nullable', 'date_format:Y-m-d'],
