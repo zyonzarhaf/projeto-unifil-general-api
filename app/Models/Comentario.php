@@ -2,18 +2,21 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Traits\FiltersByProjeto;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Comentario extends TenantModel
+class Comentario extends OrganizacaoModel
 {
-    use HasFactory, SoftDeletes;
+    use FiltersByProjeto, SoftDeletes;
+
+    protected $table = 'comentarios';
 
     protected $fillable = [
         'tarefa_id',
-        'user_id',
+        'usuario_id',
+        'projeto_id',
         'parent_id',
         'conteudo',
     ];
@@ -23,18 +26,35 @@ class Comentario extends TenantModel
         return $this->belongsTo(Tarefa::class);
     }
 
-    public function user(): BelongsTo
+    public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class);
     }
 
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'parent_id')->withTrashed();
+        return $this->belongsTo(self::class, 'parent_id');
     }
 
     public function replies(): HasMany
     {
-        return $this->hasMany(self::class, 'parent_id')->withTrashed()->with(['replies', 'user']);
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function createComentario($request): self
+    {
+        $this->fill($request->validated());
+        $this->usuario_id = $request->user()->id;
+        $this->save();
+
+        return $this;
+    }
+
+    public function updateComentario($request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
     }
 }

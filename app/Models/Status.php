@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Traits\FiltersByProjeto;
 
-class Status extends TenantModel
+class Status extends OrganizacaoModel
 {
-    use HasFactory;
+    use FiltersByProjeto;
 
     protected $table = 'status';
 
-    protected $fillable = ['descricao'];
+    protected $fillable = [
+        'projeto_id',
+        'descricao',
+    ];
 }

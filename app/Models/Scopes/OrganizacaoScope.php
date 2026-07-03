@@ -6,16 +6,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 
-class TenantScope implements Scope
+class OrganizacaoScope implements Scope
 {
     public function apply(Builder $builder, Model $model): void
     {
-        if (! app()->bound('current_tenant_id')) {
+        if (! app()->bound('current_organizacao_id')) {
             $builder->whereRaw('1 = 0');
 
             return;
         }
 
-        $builder->where($model->getTable().'.tenant_id', app('current_tenant_id'));
+        $builder->where($model->getTable().'.organizacao_id', app('current_organizacao_id'));
     }
 }

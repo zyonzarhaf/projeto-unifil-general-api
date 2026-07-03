@@ -2,14 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Traits\FiltersByProjeto;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Projeto extends TenantModel
+class Projeto extends OrganizacaoModel
 {
-    use HasFactory;
+    use FiltersByProjeto;
+
+    protected $table = 'projetos';
 
     protected $fillable = [
         'metodologia_id',
@@ -21,11 +24,14 @@ class Projeto extends TenantModel
         'data_vencimento',
     ];
 
-    protected $casts = [
-        'data_inicio' => 'date',
-        'data_fim' => 'date',
-        'data_vencimento' => 'date',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'data_inicio' => 'date',
+            'data_fim' => 'date',
+            'data_vencimento' => 'date',
+        ];
+    }
 
     public function metodologia(): BelongsTo
     {
@@ -42,9 +48,39 @@ class Projeto extends TenantModel
         return $this->hasMany(Tarefa::class);
     }
 
+    public function etapas(): HasMany
+    {
+        return $this->hasMany(Etapa::class);
+    }
+
     public function usuarios(): BelongsToMany
     {
         return $this->belongsToMany(Usuario::class, 'projetos_usuarios', 'projeto_id', 'usuario_id')
             ->withTimestamps();
+    }
+
+    public function scopeForSelectedProjeto(Builder $builder): void
+    {
+        $projetoId = static::getSelectedProjetoId();
+
+        if ($projetoId) {
+            $builder->where($this->getTable().'.id', $projetoId);
+        }
+    }
+
+    public function createProjeto($request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
+    }
+
+    public function updateProjeto($request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
     }
 }

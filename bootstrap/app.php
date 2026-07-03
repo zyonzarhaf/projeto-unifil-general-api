@@ -1,11 +1,16 @@
 <?php
 
 use App\Http\Middleware\JwtFromCookie;
-use App\Http\Middleware\SetTenantContext;
+use App\Http\Middleware\RequireOrganizacaoContext;
+use App\Http\Middleware\RequireProjetoContext;
+use App\Http\Middleware\ResolveOrganizacaoContext;
+use App\Http\Middleware\ResolveProjetoContext;
 use App\Http\Middleware\VerifyJwtCsrfToken;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -16,13 +21,21 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prependToGroup('api', JwtFromCookie::class);
+        $middleware->appendToGroup('api', AddQueuedCookiesToResponse::class);
         $middleware->appendToGroup('api', VerifyJwtCsrfToken::class);
         $middleware->alias([
-            'tenant.context' => SetTenantContext::class,
+            'resolve.organizacao' => ResolveOrganizacaoContext::class,
+            'resolve.projeto' => ResolveProjetoContext::class,
+            'require.organizacao' => RequireOrganizacaoContext::class,
+            'require.projeto' => RequireProjetoContext::class,
         ]);
         $middleware->prependToPriorityList(
-            before: \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            prepend: SetTenantContext::class,
+            before: SubstituteBindings::class,
+            prepend: ResolveProjetoContext::class,
+        );
+        $middleware->prependToPriorityList(
+            before: ResolveProjetoContext::class,
+            prepend: ResolveOrganizacaoContext::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {})->create();

@@ -2,26 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Etapa extends TenantModel
+class Etapa extends OrganizacaoModel
 {
-    use HasFactory;
+    protected $table = 'etapas';
 
     protected $fillable = [
-        'descricao',
         'metodologia_id',
-        'duracao',
-        'data_inicio',
-        'data_fim',
+        'descricao',
         'ordem',
-    ];
-
-    protected $casts = [
-        'data_inicio' => 'date',
-        'data_fim' => 'date',
+        'duracao',
     ];
 
     public function metodologia(): BelongsTo
@@ -32,5 +24,21 @@ class Etapa extends TenantModel
     public function tarefas(): HasMany
     {
         return $this->hasMany(Tarefa::class);
+    }
+
+    public function createEtapa($request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
+    }
+
+    public function updateEtapa($request): self
+    {
+        $this->fill($request->validated());
+        $this->save();
+
+        return $this;
     }
 }
