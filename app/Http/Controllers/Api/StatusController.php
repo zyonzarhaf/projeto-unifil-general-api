@@ -23,6 +23,7 @@ class StatusController extends Controller
         $items = QueryBuilder::for(Status::query()->forSelectedProjeto())
             ->allowedFilters([
                 AllowedFilter::exact('id'),
+                AllowedFilter::partial('descricao'),
             ])
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')
