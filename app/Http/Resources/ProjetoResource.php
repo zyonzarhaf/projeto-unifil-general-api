@@ -16,14 +16,10 @@ class ProjetoResource extends JsonResource
             'data_inicio' => $this->data_inicio?->toDateString(),
             'data_fim' => $this->data_fim?->toDateString(),
             'data_vencimento' => $this->data_vencimento?->toDateString(),
-            'metodologia' => $this->whenLoaded('metodologia', fn () => [
-                'id' => $this->metodologia->id,
-                'descricao' => $this->metodologia->descricao,
-            ]),
-            'status' => $this->whenLoaded('status', fn () => [
-                'id' => $this->status->id,
-                'descricao' => $this->status->descricao,
-            ]),
+            'metodologia_id' => $this->metodologia_id,
+            'metodologia_descricao' => $this->whenLoaded('metodologia', fn () => $this->metodologia?->descricao),
+            'status_id' => $this->status_id,
+            'status_descricao' => $this->whenLoaded('status', fn () => $this->status?->descricao),
             'tarefas_count' => $this->when(isset($this->tarefas_count), $this->tarefas_count),
         ];
     }

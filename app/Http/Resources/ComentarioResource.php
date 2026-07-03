@@ -14,14 +14,11 @@ class ComentarioResource extends JsonResource
             'parent_id' => $this->parent_id,
             'conteudo' => $this->conteudo,
             'created_at' => $this->created_at?->toISOString(),
-            'tarefa' => $this->whenLoaded('tarefa', fn () => [
-                'id' => $this->tarefa->id,
-                'titulo' => $this->tarefa->titulo,
-            ]),
-            'usuario' => $this->whenLoaded('usuario', fn () => [
-                'id' => $this->usuario->id,
-                'nome' => $this->usuario->nome,
-            ]),
+            'tarefa_id' => $this->tarefa_id,
+            'tarefa_titulo' => $this->whenLoaded('tarefa', fn () => $this->tarefa?->titulo),
+            'usuario_id' => $this->usuario_id,
+            'usuario_nome' => $this->whenLoaded('usuario', fn () => $this->usuario?->nome),
+            'usuario_email' => $this->whenLoaded('usuario', fn () => $this->usuario?->email),
         ];
     }
 }
