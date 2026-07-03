@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Usuario;
+
 return [
     'defaults' => [
         'guard' => env('AUTH_GUARD', 'web'),
@@ -20,7 +22,7 @@ return [
     'providers' => [
         'usuarios' => [
             'driver' => 'eloquent',
-            'model' => App\Models\Usuario::class,
+            'model' => Usuario::class,
         ],
     ],
 

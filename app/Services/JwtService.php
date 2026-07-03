@@ -2,84 +2,24 @@
 
 namespace App\Services;
 
-use App\Models\Usuario;
-use Illuminate\Support\Str;
+use PHPOpenSourceSaver\JWTAuth\Claims\Collection;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
-use PHPOpenSourceSaver\JWTAuth\Facades\JWTAuth;
+use PHPOpenSourceSaver\JWTAuth\JWT;
 
+/**
+ * Low-level JWT operations: create, invalidate, read claims.
+ */
 class JwtService
 {
-    public function generateCsrfToken(): string
+    /**
+     * @param  array<string, mixed>  $claims
+     */
+    public function createToken(JWTSubject $subject, array $claims): string
     {
-        return Str::random(40);
-    }
-
-    public function createAnonymousToken(string $csrfToken): string
-    {
-        $anonymous = new class implements JWTSubject
-        {
-            public function getJWTIdentifier(): string
-            {
-                return 'anonymous';
-            }
-
-            /** @return array<string, mixed> */
-            public function getJWTCustomClaims(): array
-            {
-                return [];
-            }
-        };
-
-        return JWTAuth::customClaims(['csrf_token' => $csrfToken])->fromUser($anonymous);
-    }
-
-    public function createUserToken(Usuario $user, string $csrfToken): string
-    {
-        return JWTAuth::customClaims(['csrf_token' => $csrfToken])->fromUser($user);
-    }
-
-    public function createTenantToken(
-        Usuario $user,
-        int $tenantId,
-        string $csrfToken
-    ): string {
-        return JWTAuth::customClaims([
-            'csrf_token' => $csrfToken,
-            'tenant_id' => $tenantId,
-        ])->fromUser($user);
-    }
-
-    private function clearFactoryClaims(): void
-    {
-        $jwt = app('tymon.jwt.auth');
-        $jwtReflection = new \ReflectionClass($jwt);
-        $jwtCustomClaimsProp = $jwtReflection->getProperty('customClaims');
-        $jwtCustomClaimsProp->setAccessible(true);
-        $jwtCustomClaimsProp->setValue($jwt, []);
-
-        $factory = JWTAuth::factory();
-        $reflection = new \ReflectionClass($factory);
-
-        $customClaimsProp = $reflection->getProperty('customClaims');
-        $customClaimsProp->setAccessible(true);
-        $customClaimsProp->setValue($factory, []);
-
-        $claimsProp = $reflection->getProperty('claims');
-        $claimsProp->setAccessible(true);
-        $claimsProp->setValue(
-            $factory,
-            new \PHPOpenSourceSaver\JWTAuth\Claims\Collection
-        );
-    }
-
-    public function createTokenWithClaims(
-        Usuario $user,
-        array $claims
-    ): string {
-        JWTAuth::unsetToken();
+        $this->jwt()->unsetToken();
         $this->clearFactoryClaims();
 
-        $token = JWTAuth::claims($claims)->fromUser($user);
+        $token = $this->jwt()->claims($claims)->fromUser($subject);
 
         $this->clearFactoryClaims();
 
@@ -89,26 +29,62 @@ class JwtService
     public function blacklistCurrentToken(): void
     {
         try {
-            if (JWTAuth::getToken()) {
-                JWTAuth::invalidate();
+            if ($this->jwt()->getToken()) {
+                $this->jwt()->invalidate();
             }
         } catch (\Exception) {
+            // Token might already be invalid
         } finally {
-            JWTAuth::unsetToken();
+            $this->jwt()->unsetToken();
         }
     }
 
     public function getClaim(string $key): mixed
     {
         try {
-            return JWTAuth::parseToken()->getPayload()->get($key);
+            return $this->jwt()->parseToken()->getPayload()->get($key);
         } catch (\Exception) {
             return null;
         }
     }
 
-    public function isSpaRequest(): bool
+    /**
+     * @return array<string, mixed>
+     */
+    public function getCustomClaims(): array
     {
-        return $this->getClaim('csrf_token') !== null;
+        try {
+            $payload = $this->jwt()->parseToken()->getPayload()->toArray();
+            $standard = ['iss', 'iat', 'exp', 'nbf', 'jti', 'sub', 'prv'];
+
+            return array_diff_key($payload, array_flip($standard));
+        } catch (\Exception) {
+            return [];
+        }
+    }
+
+    protected function jwt(): JWT
+    {
+        return app('tymon.jwt.auth');
+    }
+
+    private function clearFactoryClaims(): void
+    {
+        $jwt = $this->jwt();
+        $reflection = new \ReflectionClass($jwt);
+        $customClaimsProp = $reflection->getProperty('customClaims');
+        $customClaimsProp->setAccessible(true);
+        $customClaimsProp->setValue($jwt, []);
+
+        $factory = $jwt->factory();
+        $factoryReflection = new \ReflectionClass($factory);
+
+        $factoryCustomClaimsProp = $factoryReflection->getProperty('customClaims');
+        $factoryCustomClaimsProp->setAccessible(true);
+        $factoryCustomClaimsProp->setValue($factory, []);
+
+        $claimsProp = $factoryReflection->getProperty('claims');
+        $claimsProp->setAccessible(true);
+        $claimsProp->setValue($factory, new Collection);
     }
 }

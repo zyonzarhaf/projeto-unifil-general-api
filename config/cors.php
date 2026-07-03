@@ -1,6 +1,7 @@
 <?php
 
 return [
+
     'paths' => [
         'api/*',
     ],

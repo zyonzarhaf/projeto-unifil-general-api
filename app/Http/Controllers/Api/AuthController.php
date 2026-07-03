@@ -3,143 +3,90 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\AuthLoginRequest;
-use App\Http\Requests\AuthRegisterRequest;
-use App\Http\Resources\AuthLoginResource;
+use App\Http\Requests\ForgotPasswordRequest;
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\ResetPasswordRequest;
 use App\Http\Resources\AuthMeResource;
-use App\Http\Resources\AuthRegisterResource;
+use App\Models\Projeto;
 use App\Models\Usuario;
-use App\Services\JwtService;
+use App\Services\JwtAuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function __construct(protected JwtService $jwtService) {}
+    public function __construct(protected JwtAuthService $authService) {}
 
-    public function csrfCookie(): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $csrfToken = $this->jwtService->generateCsrfToken();
-        $token = $this->jwtService->createAnonymousToken($csrfToken);
+        $result = $this->authService->login($request->email, $request->password);
+        $me = (new AuthMeResource($result['user'], null, null))->resolve();
 
-        return response()->json(['message' => 'CSRF cookie set'])
-            ->withCookie($this->createTokenCookie($token))
-            ->withCookie($this->createXsrfCookie($csrfToken));
-    }
-
-    public function register(AuthRegisterRequest $request): JsonResponse
-    {
-        $usuario = Usuario::create([
-            'nome' => $request->nome,
-            'sobrenome' => $request->sobrenome,
-            'usuario' => $request->usuario,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
-
-        return (new AuthRegisterResource($usuario))
-            ->response()
-            ->setStatusCode(201);
-    }
-
-    public function login(AuthLoginRequest $request): JsonResponse
-    {
-        $usuario = Usuario::where('email', $request->email)->first();
-
-        if (! $usuario || ! Hash::check($request->password, $usuario->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['Invalid credentials.'],
-            ]);
-        }
-
-        $this->jwtService->blacklistCurrentToken();
-
-        $isSpa = $request->cookie('XSRF-TOKEN') !== null;
-        $csrfToken = $isSpa ? $this->jwtService->generateCsrfToken() : null;
-
-        $claims = $csrfToken ? ['csrf_token' => $csrfToken] : [];
-        $token = $this->jwtService->createTokenWithClaims($usuario, $claims);
-
-        $response = (new AuthLoginResource($usuario, $isSpa ? null : $token))
-            ->response();
-
-        if ($isSpa) {
-            $response->withCookie($this->createTokenCookie($token))
-                ->withCookie($this->createXsrfCookie($csrfToken));
-        }
-
-        return $response;
+        return response()->json(['data' => array_merge($me, ['token' => $result['token']])]);
     }
 
     public function logout(): JsonResponse
     {
-        $this->jwtService->blacklistCurrentToken();
+        $this->authService->logout();
 
-        return response()->json(['message' => 'Logout realizado com sucesso'])
-            ->withCookie(cookie()->forget('token'))
-            ->withCookie(cookie()->forget('XSRF-TOKEN'));
+        return response()->json(['message' => 'Logout realizado com sucesso']);
     }
 
     public function me(Request $request): JsonResponse
     {
-        $usuario = $request->user();
-        $tenantId = $this->jwtService->getClaim('tenant_id');
+        $organizacao = app()->bound('current_organizacao') ? app('current_organizacao') : null;
 
-        $selectedTenant = $tenantId
-            ? $usuario->tenants()
-                ->where('tenant_id', $tenantId)
-                ->first()
-            : null;
+        $projeto = null;
+        $projetoId = app()->bound('current_projeto_id') ? app('current_projeto_id') : null;
 
-        return (new AuthMeResource($usuario, $selectedTenant))
-            ->response();
+        if ($projetoId && $organizacao) {
+            $projeto = Projeto::withoutGlobalScopes()
+                ->where('id', $projetoId)
+                ->where('organizacao_id', $organizacao->id)
+                ->first();
+        }
+
+        $me = (new AuthMeResource($request->user(), $organizacao, $projeto))->resolve();
+
+        return response()->json(['data' => $me]);
     }
 
     public function refresh(Request $request): JsonResponse
     {
-        $usuario = $request->user();
+        $token = $this->authService->refresh($request->user());
 
-        $isSpa = $this->jwtService->getClaim('csrf_token') !== null;
-
-        $this->jwtService->blacklistCurrentToken();
-
-        $csrfToken = $isSpa ? $this->jwtService->generateCsrfToken() : null;
-
-        $claims = $csrfToken ? ['csrf_token' => $csrfToken] : [];
-        $token = $this->jwtService->createTokenWithClaims($usuario, $claims);
-
-        $response = response()->json([
+        return response()->json([
             'message' => 'Token renovado com sucesso!',
-            'token' => $isSpa ? null : $token,
+            'token' => $token,
         ]);
+    }
 
-        if ($isSpa) {
-            $response->withCookie($this->createTokenCookie($token))
-                ->withCookie($this->createXsrfCookie($csrfToken));
+    public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
+    {
+        Password::sendResetLink($request->only('email'));
+
+        return response()->json([
+            'message' => 'Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha.',
+        ]);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request): JsonResponse
+    {
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (Usuario $user, string $password) {
+                $user->update(['password' => $password]);
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            throw ValidationException::withMessages([
+                'email' => [__($status)],
+            ]);
         }
 
-        return $response;
-    }
-
-    protected function createTokenCookie(
-        string $token
-    ): \Symfony\Component\HttpFoundation\Cookie {
-        $secure = filter_var(config('session.secure'), FILTER_VALIDATE_BOOLEAN);
-
-        return cookie(
-            'token', $token, 60, '/', config('session.domain'), $secure, true, false, 'Lax'
-        );
-    }
-
-    protected function createXsrfCookie(
-        string $csrfToken
-    ): \Symfony\Component\HttpFoundation\Cookie {
-        $secure = filter_var(config('session.secure'), FILTER_VALIDATE_BOOLEAN);
-
-        return cookie(
-            'XSRF-TOKEN', $csrfToken, 60, '/', config('session.domain'), $secure, false, false, 'Lax'
-        );
+        return response()->json(['message' => 'Senha redefinida com sucesso.']);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Gate;
 
 class UsuarioResource extends JsonResource
 {
@@ -15,6 +16,17 @@ class UsuarioResource extends JsonResource
             'sobrenome' => $this->sobrenome,
             'usuario' => $this->usuario,
             'email' => $this->email,
+            'role' => $this->when(
+                Gate::allows('usuarios.view-role'),
+                fn () => $this->roles->first()?->name
+            ),
+            'organizacoes' => $this->when(
+                Gate::allows('usuarios.view-organizacoes'),
+                fn () => $this->organizacoes->map(fn ($o) => [
+                    'id' => $o->id,
+                    'nome' => $o->nome,
+                ])
+            ),
         ];
     }
 }
