@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(RolesAndPermissionsSeeder::class);
+
         $usuario = Usuario::create([
             'nome' => 'Admin',
             'sobrenome' => 'User',
@@ -19,20 +21,22 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('12345678'),
         ]);
 
-        $tenantId = DB::table('tenants')->insertGetId([
-            'nome' => 'Tenant Padrão',
-            'slug' => 'tenant-padrao',
+        $organizacaoId = DB::table('organizacoes')->insertGetId([
+            'nome' => 'Organização Padrão',
+            'slug' => 'organizacao-padrao',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
-        DB::table('tenants_usuarios')->insert([
-            'tenant_id' => $tenantId,
+        DB::table('organizacoes_usuarios')->insert([
+            'organizacao_id' => $organizacaoId,
             'usuario_id' => $usuario->id,
-            'role' => 'owner',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        setPermissionsTeamId($organizacaoId);
+        $usuario->assignRole('admin');
 
         $this->call([
             UsuarioSeeder::class,
@@ -43,6 +47,6 @@ class DatabaseSeeder extends Seeder
             ProjetoSeeder::class,
             TarefaSeeder::class,
             ComentarioSeeder::class,
-        ], parameters: ['tenant_id' => $tenantId]);
+        ], parameters: ['organizacao_id' => $organizacaoId]);
     }
 }

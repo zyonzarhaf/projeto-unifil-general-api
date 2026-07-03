@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 
 class UsuarioSeeder extends Seeder
 {
-    public function run(int $tenant_id): void
+    public function run(int $organizacao_id): void
     {
         $now = now();
         $password = Hash::make('12345678');
@@ -40,10 +40,9 @@ class UsuarioSeeder extends Seeder
                 'updated_at' => $now,
             ]);
 
-            DB::table('tenants_usuarios')->insert([
-                'tenant_id' => $tenant_id,
+            DB::table('organizacoes_usuarios')->insert([
+                'organizacao_id' => $organizacao_id,
                 'usuario_id' => $id,
-                'role' => 'member',
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
