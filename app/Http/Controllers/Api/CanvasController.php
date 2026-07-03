@@ -26,7 +26,7 @@ class CanvasController extends Controller
 
         $model = Metodologia::query()->findOrFail($metodologia);
 
-        $model->update(['canvas_state' => $request->validated()['canvas_state']]);
+        $model->updateCanvas($request);
 
         return (new CanvasResource($model))->response();
     }

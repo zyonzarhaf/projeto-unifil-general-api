@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Requests\CanvasUpdateRequest;
 use App\Http\Requests\MetodologiaStoreRequest;
 use App\Http\Requests\MetodologiaUpdateRequest;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,6 +45,14 @@ class Metodologia extends OrganizacaoModel
     public function updateMetodologia(MetodologiaUpdateRequest $request): self
     {
         $this->fill($request->validated());
+        $this->save();
+
+        return $this;
+    }
+
+    public function updateCanvas(CanvasUpdateRequest $request): self
+    {
+        $this->canvas_state = $request->validated()['canvas_state'];
         $this->save();
 
         return $this;

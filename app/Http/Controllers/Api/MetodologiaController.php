@@ -3,19 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MetodologiaIndexRequest;
 use App\Http\Requests\MetodologiaStoreRequest;
 use App\Http\Requests\MetodologiaUpdateRequest;
 use App\Http\Resources\MetodologiaResource;
 use App\Models\Metodologia;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class MetodologiaController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(MetodologiaIndexRequest $request): JsonResponse
     {
         Gate::authorize('metodologias.list');
 

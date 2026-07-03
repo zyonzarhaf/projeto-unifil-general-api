@@ -3,19 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PapelIndexRequest;
 use App\Http\Requests\PapelStoreRequest;
 use App\Http\Requests\PapelUpdateRequest;
 use App\Http\Resources\PapelResource;
 use App\Models\Papel;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\QueryBuilder;
 
 class PapelController extends Controller
 {
-    public function index(Request $request): JsonResponse
+    public function index(PapelIndexRequest $request): JsonResponse
     {
         Gate::authorize('papeis.list');
 
