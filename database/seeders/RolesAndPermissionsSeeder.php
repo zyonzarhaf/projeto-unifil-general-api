@@ -86,8 +86,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'organizacao-context.update',
             'projeto-context.list',
             'projeto-context.update',
-            'metodologias.list',
-            'metodologias.show',
+            'metodologias.*',
+            'metodologias.access',
         ];
     }
 
@@ -112,6 +112,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'organizacao-context.update',
             'projeto-context.list',
             'projeto-context.update',
+            'metodologias.access',
             'metodologias.list',
             'metodologias.show',
         ];
