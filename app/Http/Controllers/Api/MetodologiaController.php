@@ -24,6 +24,7 @@ class MetodologiaController extends Controller
             ->withCount('etapas')
             ->allowedFilters([
                 AllowedFilter::exact('id'),
+                AllowedFilter::partial('descricao'),
             ])
             ->allowedSorts(['id', 'descricao'])
             ->defaultSort('id')

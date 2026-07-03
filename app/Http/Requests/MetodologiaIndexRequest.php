@@ -15,6 +15,7 @@ class MetodologiaIndexRequest extends FormRequest
     {
         return [
             'filter.id' => 'sometimes|string',
+            'filter.descricao' => 'sometimes|string',
             'sort' => [
                 'sometimes',
                 'string',
