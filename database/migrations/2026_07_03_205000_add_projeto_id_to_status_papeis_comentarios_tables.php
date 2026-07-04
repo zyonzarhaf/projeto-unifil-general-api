@@ -8,37 +8,29 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('status', function (Blueprint $table) {
-            $table->foreignId('projeto_id')->nullable()->after('organizacao_id')
-                ->constrained('projetos')->onDelete('cascade');
-        });
+        $tables = ['status', 'papeis', 'comentarios'];
 
-        Schema::table('papeis', function (Blueprint $table) {
-            $table->foreignId('projeto_id')->nullable()->after('organizacao_id')
-                ->constrained('projetos')->onDelete('cascade');
-        });
-
-        Schema::table('comentarios', function (Blueprint $table) {
-            $table->foreignId('projeto_id')->nullable()->after('organizacao_id')
-                ->constrained('projetos')->onDelete('cascade');
-        });
+        foreach ($tables as $tableName) {
+            if (! Schema::hasColumn($tableName, 'projeto_id')) {
+                Schema::table($tableName, function (Blueprint $table) {
+                    $table->foreignId('projeto_id')->nullable()->after('organizacao_id')
+                        ->constrained('projetos')->onDelete('cascade');
+                });
+            }
+        }
     }
 
     public function down(): void
     {
-        Schema::table('status', function (Blueprint $table) {
-            $table->dropForeign(['projeto_id']);
-            $table->dropColumn('projeto_id');
-        });
+        $tables = ['status', 'papeis', 'comentarios'];
 
-        Schema::table('papeis', function (Blueprint $table) {
-            $table->dropForeign(['projeto_id']);
-            $table->dropColumn('projeto_id');
-        });
-
-        Schema::table('comentarios', function (Blueprint $table) {
-            $table->dropForeign(['projeto_id']);
-            $table->dropColumn('projeto_id');
-        });
+        foreach ($tables as $tableName) {
+            if (Schema::hasColumn($tableName, 'projeto_id')) {
+                Schema::table($tableName, function (Blueprint $table) {
+                    $table->dropForeign(['projeto_id']);
+                    $table->dropColumn('projeto_id');
+                });
+            }
+        }
     }
 };
