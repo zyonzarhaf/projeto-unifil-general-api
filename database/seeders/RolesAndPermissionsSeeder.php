@@ -50,6 +50,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'usuarios.view-role',
             'usuarios.create',
             'usuarios.assign-organizacoes',
+            'usuarios.assign-role-admin',
             'usuarios.update',
             'usuarios.update-cross-organizacao',
             'usuarios.delete',
