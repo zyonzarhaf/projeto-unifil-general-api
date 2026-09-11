@@ -1,0 +1,76 @@
+name: Backend CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: throwaway_projeto_unifil
+          POSTGRES_USER: admin
+          POSTGRES_PASSWORD: pass123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U admin"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.4
+          extensions: pdo_pgsql
+      - run: composer install --no-interaction
+      - run: ./vendor/bin/pint --test
+      - name: Validate migrations against PostgreSQL
+        run: php artisan migrate:fresh --force
+        env:
+          APP_KEY: base64:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: throwaway_projeto_unifil
+          DB_USERNAME: admin
+          DB_PASSWORD: pass123
+      - run: php artisan test
+        env:
+          APP_KEY: base64:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+
+  push-image:
+    needs: lint-and-test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/unifil-api:latest
+            ghcr.io/${{ github.repository_owner }}/unifil-api:${{ github.sha }}
+
+      - name: Trigger infra CI
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.PAT_TOKEN }}
+          repository: zyonzarhaf/projeto-unifil-infra
+          event-type: infra-ci
