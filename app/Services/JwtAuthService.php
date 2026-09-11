@@ -31,8 +31,19 @@ class JwtAuthService
 
         $this->jwtService->blacklistCurrentToken();
 
-        $claims = $this->delivery->prepare();
-        $token = $this->jwtService->createToken($user, $claims);
+        $claims = array_merge($this->delivery->prepare(), [
+            'usuario_nome' => $user->nome,
+            'usuario_sobrenome' => $user->sobrenome,
+            'usuario_usuario' => $user->usuario,
+            'usuario_email' => $user->email,
+            'usuario_papel' => null,
+            'organizacao_id' => null,
+            'organizacao_nome' => null,
+            'projeto_id' => null,
+            'projeto_titulo' => null,
+            'permissions' => $user->getPermissionsViaRoles()->pluck('name')->toArray(),
+        ]);
+        $token = $this->jwtService->createToken($user, $claims, ['permissions']);
         $visibleToken = $this->delivery->deliver($token);
 
         return [
@@ -54,9 +65,11 @@ class JwtAuthService
         $this->jwtService->blacklistCurrentToken();
 
         $deliveryClaims = $this->delivery->prepare();
-        $claims = array_merge($existingClaims, $deliveryClaims);
+        $claims = array_merge($existingClaims, $deliveryClaims, [
+            'permissions' => $user->getPermissionsViaRoles()->pluck('name')->toArray(),
+        ]);
 
-        $token = $this->jwtService->createToken($user, $claims);
+        $token = $this->jwtService->createToken($user, $claims, ['permissions']);
 
         return $this->delivery->deliver($token);
     }

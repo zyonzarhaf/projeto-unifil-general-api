@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(TokenDeliveryStrategy::class, function ($app) {
-            return $app['request']->cookie('XSRF-TOKEN') !== null
+            return $app['request']->cookie('token_payload') !== null
                 ? new SpaTokenDelivery
                 : new ApiTokenDelivery;
         });

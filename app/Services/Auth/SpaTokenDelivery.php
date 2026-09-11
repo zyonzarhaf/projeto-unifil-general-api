@@ -20,15 +20,19 @@ class SpaTokenDelivery implements TokenDeliveryStrategy
 
     public function deliver(string $token): ?string
     {
-        Cookie::queue($this->createCookie('token', $token, httpOnly: true));
-        Cookie::queue($this->createCookie('XSRF-TOKEN', $this->csrfToken, httpOnly: false));
+        $lastDot = strrpos($token, '.');
+        $payload = substr($token, 0, $lastDot);
+        $signature = substr($token, $lastDot + 1);
+
+        Cookie::queue($this->createCookie('token_payload', $payload, httpOnly: false));
+        Cookie::queue($this->createCookie('token_signature', $signature, httpOnly: true));
 
         return null;
     }
 
     public function revoke(): void
     {
-        Cookie::queue(Cookie::forget('token'));
-        Cookie::queue(Cookie::forget('XSRF-TOKEN'));
+        Cookie::queue(Cookie::forget('token_payload'));
+        Cookie::queue(Cookie::forget('token_signature'));
     }
 }

@@ -51,11 +51,21 @@ class ProjetoCtxController extends Controller
 
         $this->jwtService->blacklistCurrentToken();
 
+        $usuario = $request->user();
+
         $claims = array_merge($this->delivery->prepare(), [
+            'usuario_nome' => $usuario->nome,
+            'usuario_sobrenome' => $usuario->sobrenome,
+            'usuario_usuario' => $usuario->usuario,
+            'usuario_email' => $usuario->email,
+            'usuario_papel' => $usuario->getRoleNames()->first() ?? 'membro',
             'organizacao_id' => app('current_organizacao_id'),
+            'organizacao_nome' => app('current_organizacao')->nome,
             'projeto_id' => $projeto->id,
+            'projeto_titulo' => $projeto->titulo,
+            'permissions' => $usuario->getPermissionsViaRoles()->pluck('name')->toArray(),
         ]);
-        $token = $this->jwtService->createToken($request->user(), $claims);
+        $token = $this->jwtService->createToken($usuario, $claims, ['permissions']);
         $visibleToken = $this->delivery->deliver($token);
 
         return response()->json([

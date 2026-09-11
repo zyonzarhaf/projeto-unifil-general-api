@@ -53,8 +53,21 @@ class OrganizacaoCtxController extends Controller
 
         $this->jwtService->blacklistCurrentToken();
 
-        $claims = array_merge($this->delivery->prepare(), ['organizacao_id' => $organizacao->id]);
-        $token = $this->jwtService->createToken($usuario, $claims);
+        setPermissionsTeamId($organizacao->id);
+
+        $claims = array_merge($this->delivery->prepare(), [
+            'usuario_nome' => $usuario->nome,
+            'usuario_sobrenome' => $usuario->sobrenome,
+            'usuario_usuario' => $usuario->usuario,
+            'usuario_email' => $usuario->email,
+            'usuario_papel' => $usuario->getRoleNames()->first() ?? 'membro',
+            'organizacao_id' => $organizacao->id,
+            'organizacao_nome' => $organizacao->nome,
+            'projeto_id' => null,
+            'projeto_titulo' => null,
+            'permissions' => $usuario->getPermissionsViaRoles()->pluck('name')->toArray(),
+        ]);
+        $token = $this->jwtService->createToken($usuario, $claims, ['permissions']);
         $visibleToken = $this->delivery->deliver($token);
 
         return response()->json([

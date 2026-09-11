@@ -13,9 +13,16 @@ class JwtService
 {
     /**
      * @param  array<string, mixed>  $claims
+     * @param  array<int, string>  $compressClaims  Claim keys to DEFLATE + base64url encode
      */
-    public function createToken(JWTSubject $subject, array $claims): string
+    public function createToken(JWTSubject $subject, array $claims, array $compressClaims = []): string
     {
+        foreach ($compressClaims as $key) {
+            if (isset($claims[$key]) && is_array($claims[$key])) {
+                $claims[$key] = $this->deflate($claims[$key]);
+            }
+        }
+
         $this->jwt()->unsetToken();
         $this->clearFactoryClaims();
 
@@ -24,6 +31,17 @@ class JwtService
         $this->clearFactoryClaims();
 
         return $token;
+    }
+
+    /**
+     * Compresses an array claim using raw DEFLATE (RFC 1951) + base64url encoding.
+     */
+    private function deflate(array $data): string
+    {
+        $json = json_encode($data, JSON_UNESCAPED_SLASHES);
+        $deflated = gzdeflate($json, 9);
+
+        return rtrim(strtr(base64_encode($deflated), '+/', '-_'), '=');
     }
 
     public function blacklistCurrentToken(): void

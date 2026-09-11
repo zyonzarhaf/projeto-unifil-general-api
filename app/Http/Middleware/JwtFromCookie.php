@@ -10,8 +10,13 @@ class JwtFromCookie
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->bearerToken() && $request->cookie('token')) {
-            $request->headers->set('Authorization', 'Bearer '.$request->cookie('token'));
+        if (! $request->bearerToken()) {
+            $payload = $request->cookie('token_payload');
+            $signature = $request->cookie('token_signature');
+
+            if ($payload && $signature) {
+                $request->headers->set('Authorization', 'Bearer '.$payload.'.'.$signature);
+            }
         }
 
         return $next($request);
