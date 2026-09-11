@@ -18,7 +18,7 @@ class Comentario extends OrganizacaoModel
     protected $fillable = [
         'organizacao_id',
         'tarefa_id',
-        'usuario_id',
+        'user_id',
         'projeto_id',
         'parent_id',
         'conteudo',
@@ -31,7 +31,7 @@ class Comentario extends OrganizacaoModel
 
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class);
+        return $this->belongsTo(Usuario::class, 'user_id');
     }
 
     public function parent(): BelongsTo
@@ -47,7 +47,7 @@ class Comentario extends OrganizacaoModel
     public function createComentario(ComentarioStoreRequest $request): self
     {
         $this->fill($request->validated());
-        $this->usuario_id = $request->user()->id;
+        $this->user_id = $request->user()->id;
         $this->save();
 
         return $this;

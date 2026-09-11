@@ -16,7 +16,7 @@ class ComentarioResource extends JsonResource
             'created_at' => $this->created_at?->toISOString(),
             'tarefa_id' => $this->tarefa_id,
             'tarefa_titulo' => $this->whenLoaded('tarefa', fn () => $this->tarefa?->titulo),
-            'usuario_id' => $this->usuario_id,
+            'usuario_id' => $this->user_id,
             'usuario_nome' => $this->whenLoaded('usuario', fn () => $this->usuario?->nome),
             'usuario_email' => $this->whenLoaded('usuario', fn () => $this->usuario?->email),
         ];
