@@ -6,10 +6,12 @@ use App\Http\Middleware\RequireProjetoContext;
 use App\Http\Middleware\ResolveOrganizacaoContext;
 use App\Http\Middleware\ResolveProjetoContext;
 use App\Http\Middleware\VerifyJwtCsrfToken;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -20,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+        $middleware->redirectGuestsTo(fn () => null);
         $middleware->prependToGroup('api', JwtFromCookie::class);
         $middleware->appendToGroup('api', AddQueuedCookiesToResponse::class);
         $middleware->appendToGroup('api', VerifyJwtCsrfToken::class);
@@ -38,4 +42,8 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: ResolveOrganizacaoContext::class,
         );
     })
-    ->withExceptions(function (Exceptions $exceptions): void {})->create();
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            return response()->json(['message' => 'Unauthenticated.'], 401);
+        });
+    })->create();
