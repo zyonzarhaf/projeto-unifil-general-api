@@ -40,7 +40,7 @@ class EtapaController extends Controller
             ])
             ->allowedSorts([
                 'id', 'descricao', 'ordem', 'duracao', 'metodologia_id',
-                AllowedSort::custom('metodologia_descricao', new SortByEtapaMetodologiaDescricao()),
+                AllowedSort::custom('metodologia_descricao', new SortByEtapaMetodologiaDescricao),
             ])
             ->defaultSort('ordem')
             ->paginate($request->input('per_page', 15))
