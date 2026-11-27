@@ -9,7 +9,7 @@ use App\Http\Requests\UsuarioUpdateRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
 use App\Services\JwtAuthService;
-use App\Services\OrganizacaoTeamResolver;
+use App\Services\UsuarioService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -19,6 +19,8 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class UsuarioController extends Controller
 {
+    public function __construct(protected UsuarioService $usuarioService) {}
+
     public function index(UsuarioIndexRequest $request): JsonResponse
     {
         Gate::authorize('usuarios.listar');
@@ -43,24 +45,7 @@ class UsuarioController extends Controller
 
     public function store(UsuarioStoreRequest $request): JsonResponse
     {
-        $validated = $request->validated();
-        // Administrador não informa organização: o vínculo é com a da sessão
-        $organizacoesPapeis = $validated['organizacoes_papeis']
-            ?? [['organizacao_id' => app('current_organizacao_id'), 'papel' => $validated['papel'] ?? 'membro']];
-
-        unset($validated['organizacoes_papeis'], $validated['papel']);
-
-        $usuario = Usuario::create($validated);
-        $usuario->organizacoes()->attach(array_column($organizacoesPapeis, 'organizacao_id'));
-
-        foreach ($organizacoesPapeis as $organizacaoPapel) {
-            setPermissionsTeamId($organizacaoPapel['organizacao_id']);
-            $usuario->assignRole($organizacaoPapel['papel'] ?? 'membro');
-        }
-
-        $this->restaurarTeamDoContexto();
-
-        $usuario->load(['organizacoes']);
+        $usuario = $this->usuarioService->criar($request);
 
         return (new UsuarioResource($usuario))->response()->setStatusCode(201);
     }
@@ -94,46 +79,7 @@ class UsuarioController extends Controller
 
         $usuario = Usuario::paraUsuarioAutenticado('usuarios.atualizar-entre-organizacoes')
             ->findOrFail($id);
-        $this->garantirQueGerencia($usuario, 'usuarios.atualizar-entre-organizacoes');
-
-        $validated = $request->validated();
-        $organizacoesPapeis = $validated['organizacoes_papeis']
-            ?? (isset($validated['papel'])
-                ? [['organizacao_id' => app('current_organizacao_id'), 'papel' => $validated['papel']]]
-                : null);
-        unset($validated['organizacoes_papeis'], $validated['papel']);
-
-        $usuario->update($validated);
-
-        if ($organizacoesPapeis !== null) {
-            // Só quem atribui organizações altera o vínculo; os demais só mudam o papel no contexto
-            if (Gate::allows('usuarios.atribuir-organizacoes')) {
-                $organizacaoIds = array_column($organizacoesPapeis, 'organizacao_id');
-                $currentIds = $usuario->organizacoes()->pluck('organizacao_id')->toArray();
-                $removedIds = array_diff($currentIds, $organizacaoIds);
-
-                $usuario->organizacoes()->sync($organizacaoIds);
-
-                foreach ($removedIds as $orgId) {
-                    setPermissionsTeamId($orgId);
-                    $usuario->roles()->detach();
-                }
-            }
-
-            foreach ($organizacoesPapeis as $organizacaoPapel) {
-                setPermissionsTeamId($organizacaoPapel['organizacao_id']);
-
-                if (isset($organizacaoPapel['papel'])) {
-                    $usuario->syncRoles([$organizacaoPapel['papel']]);
-                } elseif (! $usuario->roles()->exists()) {
-                    $usuario->assignRole('membro');
-                }
-            }
-
-            $this->restaurarTeamDoContexto();
-        }
-
-        $usuario->load(['organizacoes']);
+        $usuario = $this->usuarioService->atualizar($request, $usuario);
 
         return (new UsuarioResource($usuario))->response();
     }
@@ -145,28 +91,9 @@ class UsuarioController extends Controller
 
         $usuario = Usuario::paraUsuarioAutenticado('usuarios.excluir-entre-organizacoes')
             ->findOrFail($id);
-        $this->garantirQueGerencia($usuario, 'usuarios.excluir-entre-organizacoes');
+        $this->usuarioService->garantirQueGerencia($usuario, 'usuarios.excluir-entre-organizacoes');
         $usuario->delete();
 
         return response()->noContent();
-    }
-
-    // Administrador cria administradores, mas só altera e exclui membros
-    private function garantirQueGerencia(Usuario $usuario, string $crossOrganizacaoAbility): void
-    {
-        if (Gate::allows($crossOrganizacaoAbility)) {
-            return;
-        }
-
-        abort_unless($usuario->papelNaOrganizacaoAtual() === 'membro', 403, 'Sem permissão para alterar este usuário');
-    }
-
-    private function restaurarTeamDoContexto(): void
-    {
-        setPermissionsTeamId(
-            app()->bound('current_organizacao_id')
-                ? app('current_organizacao_id')
-                : OrganizacaoTeamResolver::TEAM_SUPER_ADMINISTRADOR
-        );
     }
 }

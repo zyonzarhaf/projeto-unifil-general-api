@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Http\Requests\ProjetoStoreRequest;
 use App\Http\Requests\ProjetoUpdateRequest;
+use App\Models\Traits\ReferenciavelPeloCanvas;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Projeto extends OrganizacaoModel
 {
+    use ReferenciavelPeloCanvas;
+
     protected $table = 'projetos';
 
     protected $fillable = [
@@ -30,6 +33,7 @@ class Projeto extends OrganizacaoModel
             'data_inicio' => 'date',
             'data_fim' => 'date',
             'data_vencimento' => 'date',
+            'canvas_state' => 'json',
         ];
     }
 
@@ -48,9 +52,15 @@ class Projeto extends OrganizacaoModel
         return $this->hasMany(Tarefa::class);
     }
 
+    // Etapas não pertencem ao projeto: são as da metodologia dele
     public function etapas(): HasMany
     {
-        return $this->hasMany(Etapa::class);
+        return $this->hasMany(Etapa::class, 'metodologia_id', 'metodologia_id');
+    }
+
+    public function canvasVinculos(): HasMany
+    {
+        return $this->hasMany(CanvasVinculo::class);
     }
 
     public function usuarios(): BelongsToMany

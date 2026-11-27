@@ -90,10 +90,6 @@ Route::middleware(['auth:api', 'resolve.organizacao', 'resolve.projeto', 'requir
     Route::apiResource('metodologias', MetodologiaController::class)
         ->parameters(['metodologias' => 'metodologia']);
 
-    // Canvas da metodologia
-    Route::get('metodologias/{metodologia}/canvas', [CanvasController::class, 'show']);
-    Route::put('metodologias/{metodologia}/canvas', [CanvasController::class, 'update']);
-
     // Etapas
     Route::apiResource('etapas', EtapaController::class)
         ->parameters(['etapas' => 'etapa']);
@@ -109,6 +105,10 @@ Route::middleware(['auth:api', 'resolve.organizacao', 'resolve.projeto', 'requir
 
     // Dashboard
     Route::get('dashboard', DashboardController::class);
+
+    // Canvas do projeto da sessão
+    Route::get('canvas', [CanvasController::class, 'show']);
+    Route::put('canvas', [CanvasController::class, 'update']);
 
     // Tarefas
     Route::apiResource('tarefas', TarefaController::class)

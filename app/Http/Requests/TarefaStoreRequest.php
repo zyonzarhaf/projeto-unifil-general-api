@@ -28,6 +28,8 @@ class TarefaStoreRequest extends FormRequest
                 Rule::when($this->filled('data_inicio'), 'after_or_equal:data_inicio'),
             ],
             'prioridade' => ['nullable', 'string', 'max:50'],
+            // Horas com fração (1.5 = 1h30)
+            'horas_gastas' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999.99'],
         ];
     }
 }

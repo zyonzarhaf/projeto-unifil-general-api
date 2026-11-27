@@ -5,29 +5,37 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CanvasUpdateRequest;
 use App\Http\Resources\CanvasResource;
-use App\Models\Metodologia;
+use App\Models\Projeto;
+use App\Services\Canvas\CanvasService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * Canvas do projeto da sessão. As operações de CRUD exigem, além de
+ * projetos.atualizar, as permissões de cada entidade
+ */
 class CanvasController extends Controller
 {
-    public function show(int $metodologia): JsonResponse
+    public function __construct(protected CanvasService $canvasService) {}
+
+    public function show(): JsonResponse
     {
-        Gate::authorize('metodologias.visualizar');
+        Gate::authorize('projetos.visualizar');
 
-        $model = Metodologia::query()->findOrFail($metodologia);
+        $projeto = Projeto::query()->findOrFail(app('current_projeto_id'));
 
-        return (new CanvasResource($model))->response();
+        return (new CanvasResource($projeto))->response();
     }
 
-    public function update(CanvasUpdateRequest $request, int $metodologia): JsonResponse
+    public function update(CanvasUpdateRequest $request): JsonResponse
     {
-        Gate::authorize('metodologias.atualizar');
+        Gate::authorize('projetos.atualizar');
 
-        $model = Metodologia::query()->findOrFail($metodologia);
+        $projeto = Projeto::query()->findOrFail(app('current_projeto_id'));
 
-        $model->updateCanvas($request);
+        $refs = $this->canvasService->salvar($projeto, $request);
 
-        return (new CanvasResource($model))->response();
+        // refs: id de cada entidade criada, pela ref que o front mandou
+        return (new CanvasResource($projeto))->additional(['refs' => (object) $refs])->response();
     }
 }

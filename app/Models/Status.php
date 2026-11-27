@@ -5,12 +5,13 @@ namespace App\Models;
 use App\Http\Requests\StatusStoreRequest;
 use App\Http\Requests\StatusUpdateRequest;
 use App\Models\Traits\FiltersByProjeto;
+use App\Models\Traits\ReferenciavelPeloCanvas;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Status extends OrganizacaoModel
 {
-    use FiltersByProjeto;
+    use FiltersByProjeto, ReferenciavelPeloCanvas;
 
     protected $table = 'status';
 

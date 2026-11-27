@@ -28,7 +28,7 @@ class Organizacao extends Model
         )->withTimestamps();
     }
 
-    /** Tabelas de domínio com organizacao_id (sem chave estrangeira) */
+    /** Tabelas de domínio com organizacao_id (chave estrangeira com RESTRICT) */
     private const TABELAS_DE_DOMINIO = [
         'projetos', 'etapas', 'tarefas', 'comentarios', 'status', 'metodologias', 'papeis',
     ];

@@ -87,7 +87,6 @@ class TarefaSeeder extends Seeder
                     'usuario_id' => $membros[$i % count($membros)],
                     'etapa_id' => $etapas[$t['etapa_idx']] ?? $etapas[0] ?? null,
                     'data_inicio' => $t['status'] !== 'Pendente' ? $projeto->data_inicio : null,
-                    'data_vencimento' => $projeto->data_vencimento,
                     'organizacao_id' => $organizacao_id,
                     'created_at' => $now,
                     'updated_at' => $now,

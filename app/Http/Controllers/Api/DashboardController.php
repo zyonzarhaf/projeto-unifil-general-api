@@ -38,6 +38,8 @@ class DashboardController extends Controller
                 'tarefas_pendentes' => $tarefasComStatus('pendente'),
                 'tarefas_em_andamento' => $tarefasComStatus('em andamento'),
                 'tarefas_concluidas' => $tarefasComStatus('conclu%'),
+                // Soma das horas gastas nas tarefas do projeto (tarefa sem horas conta 0)
+                'horas_gastas' => round((float) $tarefas()->sum('horas_gastas'), 2),
                 'comentarios' => Comentario::query()->forSelectedProjeto()->count(),
                 'membros' => Projeto::query()->findOrFail(app('current_projeto_id'))->usuarios()->count(),
             ],

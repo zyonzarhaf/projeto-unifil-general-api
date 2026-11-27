@@ -70,7 +70,7 @@ class OrganizacaoController extends Controller
 
         $organizacao = Organizacao::query()->findOrFail($id);
 
-        // organizacao_id não tem chave estrangeira: excluir deixaria dados órfãos
+        // As chaves estrangeiras barrariam a exclusão com erro de banco: responde 409 antes
         if ($organizacao->temVinculos()) {
             return response()->json(['error' => 'Organização possui usuários ou dados vinculados'], 409);
         }

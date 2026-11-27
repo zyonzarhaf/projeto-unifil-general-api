@@ -5,12 +5,13 @@ namespace App\Models;
 use App\Http\Requests\TarefaStoreRequest;
 use App\Http\Requests\TarefaUpdateRequest;
 use App\Models\Traits\FiltersByProjeto;
+use App\Models\Traits\ReferenciavelPeloCanvas;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Tarefa extends OrganizacaoModel
 {
-    use FiltersByProjeto;
+    use FiltersByProjeto, ReferenciavelPeloCanvas;
 
     protected $table = 'tarefas';
 
@@ -25,6 +26,7 @@ class Tarefa extends OrganizacaoModel
         'data_inicio',
         'data_fim',
         'prioridade',
+        'horas_gastas',
     ];
 
     protected function casts(): array
@@ -32,6 +34,7 @@ class Tarefa extends OrganizacaoModel
         return [
             'data_inicio' => 'date',
             'data_fim' => 'date',
+            'horas_gastas' => 'float',
         ];
     }
 

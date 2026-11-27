@@ -2,11 +2,9 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Etapa;
-use App\Models\Projeto;
-use App\Models\Status;
-use App\Models\Tarefa;
+use App\Services\Canvas\EntidadesDoCanvas;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CanvasUpdateRequest extends FormRequest
 {
@@ -25,14 +23,25 @@ class CanvasUpdateRequest extends FormRequest
             // Nodes: id obrigatório (unicidade validada em after)
             'canvas_state.nodes.*.id' => ['required', 'string'],
 
-            // Nodes: binding opcional mas coerente
+            // Nodes: binding opcional mas coerente. entity_ref aponta para a entidade
+            // criada por uma operação deste save
             'canvas_state.nodes.*.entity_type' => ['nullable', 'string'],
             'canvas_state.nodes.*.entity_id' => ['nullable', 'integer'],
+            'canvas_state.nodes.*.entity_ref' => ['nullable', 'string'],
 
             // Edges: id, source e target obrigatórios
             'canvas_state.edges.*.id' => ['required', 'string'],
             'canvas_state.edges.*.source' => ['required', 'string'],
             'canvas_state.edges.*.target' => ['required', 'string'],
+
+            // Operações de CRUD despachadas para cada entidade, na ordem enviada.
+            // dados são validados pelo FormRequest da entidade (CanvasService)
+            'operacoes' => ['sometimes', 'array'],
+            'operacoes.*.entidade' => ['required', 'string', Rule::in(EntidadesDoCanvas::tipos())],
+            'operacoes.*.acao' => ['required', 'string', Rule::in(['criar', 'atualizar'])],
+            'operacoes.*.id' => ['required_if:operacoes.*.acao,atualizar', 'prohibited_if:operacoes.*.acao,criar', 'integer'],
+            'operacoes.*.ref' => ['nullable', 'string'],
+            'operacoes.*.dados' => ['present', 'array'],
         ];
     }
 
@@ -43,10 +52,16 @@ class CanvasUpdateRequest extends FormRequest
                 $state = $this->input('canvas_state', []);
                 $nodes = $state['nodes'] ?? [];
                 $edges = $state['edges'] ?? [];
+                $operacoes = $this->input('operacoes', []);
 
+                if (! is_array($nodes) || ! is_array($edges) || ! is_array($operacoes)) {
+                    return;
+                }
+
+                $refs = $this->validateOperacoes($validator, $operacoes);
                 $this->validateUniqueNodeIds($validator, $nodes);
                 $this->validateUniqueEdgeIds($validator, $edges);
-                $this->validateEntityBindings($validator, $nodes);
+                $this->validateEntityBindings($validator, $nodes, $refs);
                 $this->validateEdgeReferences($validator, $nodes, $edges);
             },
         ];
@@ -88,36 +103,86 @@ class CanvasUpdateRequest extends FormRequest
         }
     }
 
-    private function validateEntityBindings($validator, array $nodes): void
+    /**
+     * refs únicas; {"ref": ...} nos dados só de operações anteriores
+     *
+     * @return array<string, string> ref => entidade
+     */
+    private function validateOperacoes($validator, array $operacoes): array
     {
-        $allowedEntities = [
-            'etapa' => Etapa::class,
-            'tarefa' => Tarefa::class,
-            'projeto' => Projeto::class,
-            'status' => Status::class,
-        ];
+        $refs = [];
 
+        foreach ($operacoes as $i => $operacao) {
+            if (! is_array($operacao)) {
+                continue;
+            }
+
+            $dados = is_array($operacao['dados'] ?? null) ? $operacao['dados'] : [];
+
+            foreach ($dados as $campo => $valor) {
+                if (is_array($valor) && array_keys($valor) === ['ref'] && ! isset($refs[$valor['ref']])) {
+                    $validator->errors()->add(
+                        "operacoes.{$i}.dados.{$campo}",
+                        "ref '{$valor['ref']}' não corresponde a nenhuma operação anterior."
+                    );
+                }
+            }
+
+            $ref = $operacao['ref'] ?? null;
+
+            if (! is_string($ref)) {
+                continue;
+            }
+
+            if (isset($refs[$ref])) {
+                $validator->errors()->add(
+                    "operacoes.{$i}.ref",
+                    "A ref '{$ref}' está duplicada nas operações."
+                );
+
+                continue;
+            }
+
+            $refs[$ref] = $operacao['entidade'] ?? null;
+        }
+
+        return $refs;
+    }
+
+    /** @param  array<string, string>  $refs  ref => entidade */
+    private function validateEntityBindings($validator, array $nodes, array $refs): void
+    {
         foreach ($nodes as $i => $node) {
             $type = $node['entity_type'] ?? null;
             $id = $node['entity_id'] ?? null;
+            $ref = $node['entity_ref'] ?? null;
 
-            // Ambos null → ok (nó sem binding)
-            if ($type === null && $id === null) {
+            // Tudo null → ok (nó sem binding)
+            if ($type === null && $id === null && $ref === null) {
                 continue;
             }
 
             // Um presente sem o outro → erro
-            if ($type === null || $id === null) {
+            if ($type === null || ($id === null && $ref === null)) {
                 $validator->errors()->add(
                     "canvas_state.nodes.{$i}.entity_type",
-                    'entity_type e entity_id devem ser informados juntos.'
+                    'entity_type e entity_id (ou entity_ref) devem ser informados juntos.'
+                );
+
+                continue;
+            }
+
+            if ($id !== null && $ref !== null) {
+                $validator->errors()->add(
+                    "canvas_state.nodes.{$i}.entity_ref",
+                    'Informe entity_id ou entity_ref, não ambos.'
                 );
 
                 continue;
             }
 
             // entity_type desconhecido
-            if (! array_key_exists($type, $allowedEntities)) {
+            if (! in_array($type, EntidadesDoCanvas::tipos(), true)) {
                 $validator->errors()->add(
                     "canvas_state.nodes.{$i}.entity_type",
                     "entity_type '{$type}' não é suportado."
@@ -126,9 +191,19 @@ class CanvasUpdateRequest extends FormRequest
                 continue;
             }
 
-            // Verifica existência via model para aplicar o OrganizacaoScope
-            $model = $allowedEntities[$type];
-            if (! $model::query()->whereKey($id)->exists()) {
+            if ($ref !== null) {
+                if (($refs[$ref] ?? null) !== $type) {
+                    $validator->errors()->add(
+                        "canvas_state.nodes.{$i}.entity_ref",
+                        "entity_ref '{$ref}' não corresponde a nenhuma operação de {$type}."
+                    );
+                }
+
+                continue;
+            }
+
+            // Mesmo escopo do controller da entidade (projeto da sessão para tarefa, status e papel)
+            if (! EntidadesDoCanvas::query($type)->whereKey($id)->exists()) {
                 $validator->errors()->add(
                     "canvas_state.nodes.{$i}.entity_id",
                     "Registro {$type}#{$id} não encontrado."

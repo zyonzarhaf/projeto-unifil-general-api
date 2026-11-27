@@ -30,6 +30,7 @@ class TarefaController extends Controller
                 AllowedFilter::exact('id'),
                 AllowedFilter::partial('titulo'),
                 AllowedFilter::exact('status_id'),
+                AllowedFilter::exact('usuario_id'),
                 AllowedFilter::exact('etapa_id'),
                 AllowedFilter::custom('data_inicio', new DateFilter),
                 AllowedFilter::custom('data_fim', new DateFilter),
@@ -49,7 +50,7 @@ class TarefaController extends Controller
                 ),
             ])
             ->allowedSorts([
-                'id', 'titulo', 'data_inicio', 'data_fim', 'prioridade',
+                'id', 'titulo', 'data_inicio', 'data_fim', 'prioridade', 'horas_gastas',
                 AllowedSort::custom('etapa', new SortByEtapaDescricao),
                 AllowedSort::custom('status', new SortByStatusDescricao),
             ])

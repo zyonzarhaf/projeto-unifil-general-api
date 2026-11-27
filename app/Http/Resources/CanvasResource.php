@@ -10,7 +10,7 @@ class CanvasResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'metodologia_id' => $this->id,
+            'projeto_id' => $this->id,
             'canvas_state' => $this->canvas_state,
         ];
     }

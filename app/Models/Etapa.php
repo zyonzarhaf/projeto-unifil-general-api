@@ -4,11 +4,14 @@ namespace App\Models;
 
 use App\Http\Requests\EtapaStoreRequest;
 use App\Http\Requests\EtapaUpdateRequest;
+use App\Models\Traits\ReferenciavelPeloCanvas;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Etapa extends OrganizacaoModel
 {
+    use ReferenciavelPeloCanvas;
+
     protected $table = 'etapas';
 
     protected $fillable = [

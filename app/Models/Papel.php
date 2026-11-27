@@ -5,11 +5,12 @@ namespace App\Models;
 use App\Http\Requests\PapelStoreRequest;
 use App\Http\Requests\PapelUpdateRequest;
 use App\Models\Traits\FiltersByProjeto;
+use App\Models\Traits\ReferenciavelPeloCanvas;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Papel extends OrganizacaoModel
 {
-    use FiltersByProjeto;
+    use FiltersByProjeto, ReferenciavelPeloCanvas;
 
     protected $table = 'papeis';
 

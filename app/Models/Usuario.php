@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Traits\ReferenciavelPeloCanvas;
 use App\Notifications\ResetPasswordNotification;
 use App\Services\OrganizacaoTeamResolver;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class Usuario extends Authenticatable implements JWTSubject
 {
-    use HasFactory, HasRoles, Notifiable;
+    use HasFactory, HasRoles, Notifiable, ReferenciavelPeloCanvas;
 
     protected $table = 'usuarios';
 
