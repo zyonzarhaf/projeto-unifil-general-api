@@ -4,12 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Queue Connection Name
+    | Conexão de fila padrão
     |--------------------------------------------------------------------------
     |
-    | Laravel's queue supports a variety of backends via a single, unified
-    | API, giving you convenient access to each backend using identical
-    | syntax for each. The default queue connection is defined below.
+    | A fila do Laravel suporta vários backends com uma API única e a mesma
+    | sintaxe para todos. A conexão padrão é definida abaixo.
     |
     */
 
@@ -17,12 +16,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Queue Connections
+    | Conexões de fila
     |--------------------------------------------------------------------------
     |
-    | Here you may configure the connection options for every queue backend
-    | used by your application. An example configuration is provided for
-    | each backend supported by Laravel. You're also free to add more.
+    | Conexões de cada backend de fila da aplicação, com um exemplo para cada
+    | backend suportado pelo Laravel. Outras podem ser adicionadas.
     |
     | Drivers: "sync", "database", "beanstalkd", "sqs", "redis",
     |          "deferred", "background", "failover", "null"
@@ -93,12 +91,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Job Batching
+    | Lotes de jobs
     |--------------------------------------------------------------------------
     |
-    | The following options configure the database and table that store job
-    | batching information. These options can be updated to any database
-    | connection and table which has been defined by your application.
+    | Banco e tabela que guardam os lotes de jobs. Podem ser qualquer conexão
+    | e tabela definidas na aplicação.
     |
     */
 
@@ -109,14 +106,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Failed Queue Jobs
+    | Jobs com falha
     |--------------------------------------------------------------------------
     |
-    | These options configure the behavior of failed queue job logging so you
-    | can control how and where failed jobs are stored. Laravel ships with
-    | support for storing failed jobs in a simple file or in a database.
+    | Onde e como os jobs com falha são registrados. O Laravel suporta guardá-los
+    | em arquivo ou no banco.
     |
-    | Supported drivers: "database-uuids", "dynamodb", "file", "null"
+    | Drivers suportados: "database-uuids", "dynamodb", "file", "null"
     |
     */
 

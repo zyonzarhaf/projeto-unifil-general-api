@@ -6,15 +6,14 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Session Driver
+    | Driver de sessão padrão
     |--------------------------------------------------------------------------
     |
-    | This option determines the default session driver that is utilized for
-    | incoming requests. Laravel supports a variety of storage options to
-    | persist session data. Database storage is a great default choice.
+    | Driver de sessão das requisições. O Laravel suporta vários armazenamentos;
+    | o banco de dados é uma ótima escolha padrão.
     |
-    | Supported: "file", "cookie", "database", "memcached",
-    |            "redis", "dynamodb", "array"
+    | Suportados: "file", "cookie", "database", "memcached",
+    |             "redis", "dynamodb", "array"
     |
     */
 
@@ -22,13 +21,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Lifetime
+    | Duração da sessão
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the number of minutes that you wish the session
-    | to be allowed to remain idle before it expires. If you want them
-    | to expire immediately when the browser is closed then you may
-    | indicate that via the expire_on_close configuration option.
+    | Minutos que a sessão pode ficar ociosa antes de expirar. Para expirar ao
+    | fechar o navegador, use a opção expire_on_close.
     |
     */
 
@@ -38,12 +35,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Encryption
+    | Criptografia da sessão
     |--------------------------------------------------------------------------
     |
-    | This option allows you to easily specify that all of your session data
-    | should be encrypted before it's stored. All encryption is performed
-    | automatically by Laravel and you may use the session like normal.
+    | Criptografa todos os dados da sessão antes de guardá-los. A criptografia
+    | é feita pelo Laravel, e a sessão é usada normalmente.
     |
     */
 
@@ -51,12 +47,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session File Location
+    | Local dos arquivos de sessão
     |--------------------------------------------------------------------------
     |
-    | When utilizing the "file" session driver, the session files are placed
-    | on disk. The default storage location is defined here; however, you
-    | are free to provide another location where they should be stored.
+    | Com o driver "file", os arquivos de sessão ficam em disco. O local padrão
+    | é definido aqui, mas pode ser outro.
     |
     */
 
@@ -64,12 +59,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Database Connection
+    | Conexão de banco da sessão
     |--------------------------------------------------------------------------
     |
-    | When using the "database" or "redis" session drivers, you may specify a
-    | connection that should be used to manage these sessions. This should
-    | correspond to a connection in your database configuration options.
+    | Com os drivers "database" ou "redis", conexão usada para as sessões.
+    | Deve ser uma das conexões configuradas no banco.
     |
     */
 
@@ -77,12 +71,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Database Table
+    | Tabela de sessões
     |--------------------------------------------------------------------------
     |
-    | When using the "database" session driver, you may specify the table to
-    | be used to store sessions. Of course, a sensible default is defined
-    | for you; however, you're welcome to change this to another table.
+    | Com o driver "database", tabela que guarda as sessões. Há um padrão
+    | razoável, mas pode ser outra.
     |
     */
 
@@ -90,14 +83,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Cache Store
+    | Store de cache da sessão
     |--------------------------------------------------------------------------
     |
-    | When using one of the framework's cache driven session backends, you may
-    | define the cache store which should be used to store the session data
-    | between requests. This must match one of your defined cache stores.
+    | Com os backends de sessão baseados em cache, store que guarda os dados
+    | da sessão entre requisições. Deve ser um dos stores de cache definidos.
     |
-    | Affects: "dynamodb", "memcached", "redis"
+    | Afeta: "dynamodb", "memcached", "redis"
     |
     */
 
@@ -105,12 +97,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Sweeping Lottery
+    | Sorteio da limpeza de sessões
     |--------------------------------------------------------------------------
     |
-    | Some session drivers must manually sweep their storage location to get
-    | rid of old sessions from storage. Here are the chances that it will
-    | happen on a given request. By default, the odds are 2 out of 100.
+    | Alguns drivers precisam limpar manualmente as sessões antigas. Esta é a
+    | chance de a limpeza acontecer em uma requisição. O padrão é 2 em 100.
     |
     */
 
@@ -118,12 +109,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Cookie Name
+    | Nome do cookie de sessão
     |--------------------------------------------------------------------------
     |
-    | Here you may change the name of the session cookie that is created by
-    | the framework. Typically, you should not need to change this value
-    | since doing so does not grant a meaningful security improvement.
+    | Nome do cookie de sessão criado pelo framework. Normalmente não precisa
+    | mudar: isso não traz ganho real de segurança.
     |
     */
 
@@ -134,12 +124,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Cookie Path
+    | Caminho do cookie de sessão
     |--------------------------------------------------------------------------
     |
-    | The session cookie path determines the path for which the cookie will
-    | be regarded as available. Typically, this will be the root path of
-    | your application, but you're free to change this when necessary.
+    | Caminho em que o cookie fica disponível. Normalmente é a raiz da
+    | aplicação, mas pode ser mudado se necessário.
     |
     */
 
@@ -147,12 +136,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Session Cookie Domain
+    | Domínio do cookie de sessão
     |--------------------------------------------------------------------------
     |
-    | This value determines the domain and subdomains the session cookie is
-    | available to. By default, the cookie will be available to the root
-    | domain and all subdomains. Typically, this shouldn't be changed.
+    | Domínio e subdomínios em que o cookie de sessão fica disponível. Por
+    | padrão, o domínio raiz e todos os subdomínios. Normalmente não muda.
     |
     */
 
@@ -160,12 +148,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | HTTPS Only Cookies
+    | Cookies só por HTTPS
     |--------------------------------------------------------------------------
     |
-    | By setting this option to true, session cookies will only be sent back
-    | to the server if the browser has a HTTPS connection. This will keep
-    | the cookie from being sent to you when it can't be done securely.
+    | Com true, o navegador só devolve os cookies de sessão por HTTPS, para
+    | que não sejam enviados quando não for seguro.
     |
     */
 
@@ -173,12 +160,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | HTTP Access Only
+    | Acesso só por HTTP
     |--------------------------------------------------------------------------
     |
-    | Setting this value to true will prevent JavaScript from accessing the
-    | value of the cookie and the cookie will only be accessible through
-    | the HTTP protocol. It's unlikely you should disable this option.
+    | Com true, o JavaScript não acessa o valor do cookie, só o protocolo
+    | HTTP. Dificilmente vale desligar.
     |
     */
 
@@ -186,16 +172,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Same-Site Cookies
+    | Cookies Same-Site
     |--------------------------------------------------------------------------
     |
-    | This option determines how your cookies behave when cross-site requests
-    | take place, and can be used to mitigate CSRF attacks. By default, we
-    | will set this value to "lax" to permit secure cross-site requests.
+    | Comportamento dos cookies em requisições cross-site; ajuda a mitigar
+    | ataques CSRF. O padrão é "lax", que permite requisições cross-site
+    | seguras.
     |
-    | See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value
+    | Veja: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#samesitesamesite-value
     |
-    | Supported: "lax", "strict", "none", null
+    | Suportados: "lax", "strict", "none", null
     |
     */
 
@@ -203,12 +189,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Partitioned Cookies
+    | Cookies particionados
     |--------------------------------------------------------------------------
     |
-    | Setting this value to true will tie the cookie to the top-level site for
-    | a cross-site context. Partitioned cookies are accepted by the browser
-    | when flagged "secure" and the Same-Site attribute is set to "none".
+    | Com true, o cookie fica preso ao site de nível superior em contexto
+    | cross-site. O navegador aceita cookies particionados com a flag "secure"
+    | e o atributo Same-Site "none".
     |
     */
 

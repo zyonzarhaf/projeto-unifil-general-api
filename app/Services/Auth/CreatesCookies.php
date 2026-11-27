@@ -5,7 +5,7 @@ namespace App\Services\Auth;
 use Symfony\Component\HttpFoundation\Cookie;
 
 /**
- * Provides cookie creation with application-level defaults.
+ * Cria cookies com os padrões da aplicação.
  */
 trait CreatesCookies
 {

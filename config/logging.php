@@ -9,12 +9,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Log Channel
+    | Canal de log padrão
     |--------------------------------------------------------------------------
     |
-    | This option defines the default log channel that is utilized to write
-    | messages to your logs. The value provided here should match one of
-    | the channels present in the list of "channels" configured below.
+    | Canal usado para gravar as mensagens de log. Deve ser um dos canais
+    | configurados em "channels" abaixo.
     |
     */
 
@@ -22,12 +21,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Deprecations Log Channel
+    | Canal de log de depreciações
     |--------------------------------------------------------------------------
     |
-    | This option controls the log channel that should be used to log warnings
-    | regarding deprecated PHP and library features. This allows you to get
-    | your application ready for upcoming major versions of dependencies.
+    | Canal dos avisos de recursos depreciados do PHP e das bibliotecas, para
+    | preparar a aplicação para as próximas versões das dependências.
     |
     */
 
@@ -38,15 +36,14 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Log Channels
+    | Canais de log
     |--------------------------------------------------------------------------
     |
-    | Here you may configure the log channels for your application. Laravel
-    | utilizes the Monolog PHP logging library, which includes a variety
-    | of powerful log handlers and formatters that you're free to use.
+    | Canais de log da aplicação. O Laravel usa a biblioteca Monolog, com
+    | vários handlers e formatters de log disponíveis.
     |
-    | Available drivers: "single", "daily", "slack", "syslog",
-    |                    "errorlog", "monolog", "custom", "stack"
+    | Drivers disponíveis: "single", "daily", "slack", "syslog",
+    |                      "errorlog", "monolog", "custom", "stack"
     |
     */
 

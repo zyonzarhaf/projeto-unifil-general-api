@@ -9,38 +9,37 @@ return [
     'models' => [
 
         /*
-         * When using the "HasPermissions" trait from this package, we need to know which
-         * Eloquent model should be used to retrieve your permissions. Of course, it
-         * is often just the "Permission" model but you may use whatever you like.
+         * Usado pelo trait "HasPermissions" do pacote:
+         * model Eloquent que busca as permissões. Normalmente é o "Permission",
+         * mas pode ser qualquer um.
          *
-         * The model you want to use as a Permission model needs to implement the
-         * `Spatie\Permission\Contracts\Permission` contract.
+         * O model precisa implementar o contrato
+         * `Spatie\Permission\Contracts\Permission`.
          */
 
         'permission' => Permission::class,
 
         /*
-         * When using the "HasRoles" trait from this package, we need to know which
-         * Eloquent model should be used to retrieve your roles. Of course, it
-         * is often just the "Role" model but you may use whatever you like.
+         * Usado pelo trait "HasRoles" do pacote:
+         * model Eloquent que busca os papéis. Normalmente é o "Role",
+         * mas pode ser qualquer um.
          *
-         * The model you want to use as a Role model needs to implement the
-         * `Spatie\Permission\Contracts\Role` contract.
+         * O model precisa implementar o contrato
+         * `Spatie\Permission\Contracts\Role`.
          */
 
         'role' => Role::class,
 
         /*
-         * When using the "Teams" feature from this package, we need to know which
-         * Eloquent model should be used to retrieve your teams. Of course, it
-         * is often just the "Team" model but you may use whatever you like.
+         * Usado pelo recurso "Teams" do pacote:
+         * model Eloquent que busca os teams. Normalmente é o "Team",
+         * mas pode ser qualquer um.
          */
         'team' => null,
 
         /*
-         * When using the "HasModels" trait and passing raw IDs to syncModels,
-         * attachModels, or detachModels, this model class will be used to
-         * resolve those IDs. If null, defaults to the guard's model.
+         * Model usado para resolver os IDs passados a syncModels, attachModels ou
+         * detachModels pelo trait "HasModels". Com null, usa o model do guard.
          */
         'default_model' => null,
     ],
@@ -48,41 +47,41 @@ return [
     'table_names' => [
 
         /*
-         * When using the "HasRoles" trait from this package, we need to know which
-         * table should be used to retrieve your roles. We have chosen a basic
-         * default value but you may easily change it to any table you like.
+         * Usado pelo trait "HasRoles" do pacote:
+         * tabela de onde vêm os papéis. O padrão é simples, mas pode ser
+         * trocado por qualquer tabela.
          */
 
         'roles' => 'roles',
 
         /*
-         * When using the "HasPermissions" trait from this package, we need to know which
-         * table should be used to retrieve your permissions. We have chosen a basic
-         * default value but you may easily change it to any table you like.
+         * Usado pelo trait "HasPermissions" do pacote:
+         * tabela de onde vêm as permissões. O padrão é simples, mas pode ser
+         * trocado por qualquer tabela.
          */
 
         'permissions' => 'permissions',
 
         /*
-         * When using the "HasPermissions" trait from this package, we need to know which
-         * table should be used to retrieve your models permissions. We have chosen a
-         * basic default value but you may easily change it to any table you like.
+         * Usado pelo trait "HasPermissions" do pacote:
+         * tabela das permissões dos models. O padrão é simples, mas pode ser
+         * trocado por qualquer tabela.
          */
 
         'model_has_permissions' => 'model_has_permissions',
 
         /*
-         * When using the "HasRoles" trait from this package, we need to know which
-         * table should be used to retrieve your models roles. We have chosen a
-         * basic default value but you may easily change it to any table you like.
+         * Usado pelo trait "HasRoles" do pacote:
+         * tabela dos papéis dos models. O padrão é simples, mas pode ser
+         * trocado por qualquer tabela.
          */
 
         'model_has_roles' => 'model_has_roles',
 
         /*
-         * When using the "HasRoles" trait from this package, we need to know which
-         * table should be used to retrieve your roles permissions. We have chosen a
-         * basic default value but you may easily change it to any table you like.
+         * Usado pelo trait "HasRoles" do pacote:
+         * tabela das permissões dos papéis. O padrão é simples, mas pode ser
+         * trocado por qualquer tabela.
          */
 
         'role_has_permissions' => 'role_has_permissions',
@@ -90,128 +89,127 @@ return [
 
     'column_names' => [
         /*
-         * Change this if you want to name the related pivots other than defaults
+         * Para nomear os pivots relacionados de outra forma
          */
-        'role_pivot_key' => null, // default 'role_id',
-        'permission_pivot_key' => null, // default 'permission_id',
+        'role_pivot_key' => null, // padrão 'role_id',
+        'permission_pivot_key' => null, // padrão 'permission_id',
 
         /*
-         * Change this if you want to name the related model primary key other than
+         * Para nomear a chave primária do model relacionado de outra forma que não
          * `model_id`.
          *
-         * For example, this would be nice if your primary keys are all UUIDs. In
-         * that case, name this `model_uuid`.
+         * Útil, por exemplo, se as chaves primárias forem UUIDs; nesse caso, use
+         * `model_uuid`.
          */
 
         'model_morph_key' => 'model_id',
 
         /*
-         * Change this if you want to use the teams feature and your related model's
-         * foreign key is other than `team_id`.
+         * Para usar teams quando a chave estrangeira do model relacionado não for
+         * `team_id`.
          */
 
         'team_foreign_key' => 'team_id',
     ],
 
     /*
-     * When set to true, the method for checking permissions will be registered on the gate.
-     * Set this to false if you want to implement custom logic for checking permissions.
+     * Com true, o método que verifica permissões é registrado no gate.
+     * Use false para implementar uma verificação própria.
      */
 
     'register_permission_check_method' => true,
 
     /*
-     * When set to true, Laravel\Octane\Events\OperationTerminated event listener will be registered
-     * this will refresh permissions on every TickTerminated, TaskTerminated and RequestTerminated
-     * NOTE: This should not be needed in most cases, but an Octane/Vapor combination benefited from it.
+     * Com true, registra um listener de Laravel\Octane\Events\OperationTerminated
+     * que recarrega as permissões a cada TickTerminated, TaskTerminated e RequestTerminated.
+     * OBS.: na maioria dos casos é desnecessário, mas ajudou numa combinação Octane/Vapor.
      */
     'register_octane_reset_listener' => false,
 
     /*
-     * Events will fire when a role or permission is assigned/unassigned:
+     * Eventos disparados quando um papel ou permissão é atribuído/removido:
      * \Spatie\Permission\Events\RoleAttachedEvent
      * \Spatie\Permission\Events\RoleDetachedEvent
      * \Spatie\Permission\Events\PermissionAttachedEvent
      * \Spatie\Permission\Events\PermissionDetachedEvent
      *
-     * To enable, set to true, and then create listeners to watch these events.
+     * Para ativar, use true e crie listeners para esses eventos.
      */
     'events_enabled' => false,
 
     /*
-     * Teams Feature.
-     * When set to true the package implements teams using the 'team_foreign_key'.
-     * If you want the migrations to register the 'team_foreign_key', you must
-     * set this to true before doing the migration.
-     * If you already did the migration then you must make a new migration to also
-     * add 'team_foreign_key' to 'roles', 'model_has_roles', and 'model_has_permissions'
-     * (view the latest version of this package's migration file)
+     * Recurso de teams.
+     * Com true, o pacote implementa teams com a 'team_foreign_key'.
+     * Para as migrations registrarem a 'team_foreign_key', ative antes de
+     * rodar a migration.
+     * Se a migration já rodou, crie outra que adicione a 'team_foreign_key'
+     * a 'roles', 'model_has_roles' e 'model_has_permissions'
+     * (veja a versão mais recente da migration do pacote)
      */
 
     'teams' => true,
 
     /*
-     * The class to use to resolve the permissions team id
+     * Classe que resolve o team id das permissões
      */
     'team_resolver' => OrganizacaoTeamResolver::class,
 
     /*
-     * Passport Client Credentials Grant
-     * When set to true the package will use Passports Client to check permissions
+     * Grant Client Credentials do Passport
+     * Com true, o pacote usa o Client do Passport para verificar permissões
      */
 
     'use_passport_client_credentials' => false,
 
     /*
-     * When set to true, the required permission names are added to exception messages.
-     * This could be considered an information leak in some contexts, so the default
-     * setting is false here for optimum safety.
+     * Com true, os nomes das permissões exigidas entram nas mensagens de exceção.
+     * Em alguns contextos isso pode vazar informação, então o padrão é false,
+     * por segurança.
      */
 
     'display_permission_in_exception' => false,
 
     /*
-     * When set to true, the required role names are added to exception messages.
-     * This could be considered an information leak in some contexts, so the default
-     * setting is false here for optimum safety.
+     * Com true, os nomes dos papéis exigidos entram nas mensagens de exceção.
+     * Em alguns contextos isso pode vazar informação, então o padrão é false,
+     * por segurança.
      */
 
     'display_role_in_exception' => false,
 
     /*
-     * By default wildcard permission lookups are disabled.
-     * See documentation to understand supported syntax.
+     * Por padrão, a busca de permissões com wildcard fica desligada.
+     * A sintaxe suportada está na documentação.
      */
 
     'enable_wildcard_permission' => true,
 
     /*
-     * The class to use for interpreting wildcard permissions.
-     * If you need to modify delimiters, override the class and specify its name here.
+     * Classe que interpreta as permissões com wildcard.
+     * Para mudar os delimitadores, estenda a classe e informe o nome dela aqui.
      */
     // 'wildcard_permission' => Spatie\Permission\WildcardPermission::class,
 
-    /* Cache-specific settings */
+    /* Configurações do cache */
 
     'cache' => [
 
         /*
-         * By default all permissions are cached for 24 hours to speed up performance.
-         * When permissions or roles are updated the cache is flushed automatically.
+         * Por padrão, as permissões ficam 24 horas em cache, para ganhar desempenho.
+         * O cache é limpo automaticamente quando permissões ou papéis mudam.
          */
 
         'expiration_time' => DateInterval::createFromDateString('24 hours'),
 
         /*
-         * The cache key used to store all permissions.
+         * Chave de cache que guarda as permissões.
          */
 
         'key' => 'spatie.permission.cache',
 
         /*
-         * You may optionally indicate a specific cache driver to use for permission and
-         * role caching using any of the `store` drivers listed in the cache.php config
-         * file. Using 'default' here means to use the `default` set in cache.php.
+         * Opcionalmente, um driver de cache específico para permissões e papéis,
+         * entre os `store` do cache.php. 'default' usa o `default` do cache.php.
          */
 
         'store' => 'default',

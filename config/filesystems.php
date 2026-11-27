@@ -4,12 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Filesystem Disk
+    | Disco padrão
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default filesystem disk that should be used
-    | by the framework. The "local" disk, as well as a variety of cloud
-    | based disks are available to your application for file storage.
+    | Disco usado pelo framework para guardar arquivos. Há o disco "local" e
+    | vários discos em nuvem.
     |
     */
 
@@ -17,14 +16,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Filesystem Disks
+    | Discos
     |--------------------------------------------------------------------------
     |
-    | Below you may configure as many filesystem disks as necessary, and you
-    | may even configure multiple disks for the same driver. Examples for
-    | most supported storage drivers are configured here for reference.
+    | Quantos discos forem necessários, inclusive vários com o mesmo driver.
+    | Há exemplos da maioria dos drivers suportados, para referência.
     |
-    | Supported drivers: "local", "ftp", "sftp", "s3"
+    | Drivers suportados: "local", "ftp", "sftp", "s3"
     |
     */
 
@@ -64,12 +62,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Symbolic Links
+    | Links simbólicos
     |--------------------------------------------------------------------------
     |
-    | Here you may configure the symbolic links that will be created when the
-    | `storage:link` Artisan command is executed. The array keys should be
-    | the locations of the links and the values should be their targets.
+    | Links simbólicos criados pelo comando `storage:link` do Artisan. As chaves
+    | são os caminhos dos links e os valores, os destinos.
     |
     */
 

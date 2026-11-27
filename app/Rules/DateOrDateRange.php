@@ -8,8 +8,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 class DateOrDateRange implements ValidationRule
 {
     /**
-     * Validates that the value is either a single date (Y-m-d)
-     * or a range of two separated by comma.
+     * Valida que o valor é uma data (Y-m-d)
+     * ou um intervalo de duas, separadas por vírgula.
      *
      * @param  \Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
      */

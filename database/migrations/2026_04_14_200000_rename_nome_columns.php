@@ -8,13 +8,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // nome → descricao (tables without existing descricao)
+        // nome → descricao (tabelas que ainda não têm descricao)
         Schema::table('status', fn (Blueprint $t) => $t->renameColumn('nome', 'descricao'));
         Schema::table('metodologias', fn (Blueprint $t) => $t->renameColumn('nome', 'descricao'));
         Schema::table('papeis', fn (Blueprint $t) => $t->renameColumn('nome', 'descricao'));
         Schema::table('etapas', fn (Blueprint $t) => $t->renameColumn('nome', 'descricao'));
 
-        // nome → titulo (tables that already have descricao)
+        // nome → titulo (tabelas que já têm descricao)
         Schema::table('projetos', fn (Blueprint $t) => $t->renameColumn('nome', 'titulo'));
         Schema::table('tarefas', fn (Blueprint $t) => $t->renameColumn('nome', 'titulo'));
     }

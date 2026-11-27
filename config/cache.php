@@ -6,12 +6,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Cache Store
+    | Store de cache padrão
     |--------------------------------------------------------------------------
     |
-    | This option controls the default cache store that will be used by the
-    | framework. This connection is utilized if another isn't explicitly
-    | specified when running a cache operation inside the application.
+    | Store de cache usado pelo framework quando uma operação de cache não
+    | especifica outro.
     |
     */
 
@@ -19,16 +18,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cache Stores
+    | Stores de cache
     |--------------------------------------------------------------------------
     |
-    | Here you may define all of the cache "stores" for your application as
-    | well as their drivers. You may even define multiple stores for the
-    | same cache driver to group types of items stored in your caches.
+    | Os "stores" de cache da aplicação e seus drivers. Um mesmo driver pode
+    | ter vários stores, para agrupar os tipos de item guardados no cache.
     |
-    | Supported drivers: "array", "database", "file", "memcached",
-    |                    "redis", "dynamodb", "octane",
-    |                    "failover", "null"
+    | Drivers suportados: "array", "database", "file", "memcached",
+    |                     "redis", "dynamodb", "octane",
+    |                     "failover", "null"
     |
     */
 
@@ -103,12 +101,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cache Key Prefix
+    | Prefixo das chaves de cache
     |--------------------------------------------------------------------------
     |
-    | When utilizing the APC, database, memcached, Redis, and DynamoDB cache
-    | stores, there might be other applications using the same cache. For
-    | that reason, you may prefix every cache key to avoid collisions.
+    | Com os stores APC, database, memcached, Redis e DynamoDB, outras aplicações
+    | podem usar o mesmo cache. O prefixo em todas as chaves evita colisões.
     |
     */
 

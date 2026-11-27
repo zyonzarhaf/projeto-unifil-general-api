@@ -4,14 +4,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Broadcaster
+    | Broadcaster padrão
     |--------------------------------------------------------------------------
     |
-    | This option controls the default broadcaster that will be used by the
-    | framework when an event needs to be broadcast. You may set this to
-    | any of the connections defined in the "connections" array below.
+    | Broadcaster usado pelo framework quando um evento precisa ser transmitido.
+    | Pode ser qualquer uma das conexões do array "connections" abaixo.
     |
-    | Supported: "reverb", "pusher", "ably", "redis", "log", "null"
+    | Suportados: "reverb", "pusher", "ably", "redis", "log", "null"
     |
     */
 
@@ -19,12 +18,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Broadcast Connections
+    | Conexões de broadcast
     |--------------------------------------------------------------------------
     |
-    | Here you may define all of the broadcast connections that will be used
-    | to broadcast events to other systems or over WebSockets. Samples of
-    | each available type of connection are provided inside this array.
+    | Conexões usadas para transmitir eventos a outros sistemas ou por
+    | WebSockets. O array traz um exemplo de cada tipo de conexão disponível.
     |
     */
 
@@ -42,7 +40,7 @@ return [
                 'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
             ],
             'client_options' => [
-                // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+                // Opções do cliente Guzzle: https://docs.guzzlephp.org/en/stable/request-options.html
             ],
         ],
 
@@ -60,7 +58,7 @@ return [
                 'useTLS' => env('PUSHER_SCHEME', 'https') === 'https',
             ],
             'client_options' => [
-                // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+                // Opções do cliente Guzzle: https://docs.guzzlephp.org/en/stable/request-options.html
             ],
         ],
 

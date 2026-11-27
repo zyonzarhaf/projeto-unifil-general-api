@@ -7,13 +7,13 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use PHPOpenSourceSaver\JWTAuth\JWT;
 
 /**
- * Low-level JWT operations: create, invalidate, read claims.
+ * Operações de baixo nível do JWT: criar, invalidar e ler claims.
  */
 class JwtService
 {
     /**
      * @param  array<string, mixed>  $claims
-     * @param  array<int, string>  $compressClaims  Claim keys to DEFLATE + base64url encode
+     * @param  array<int, string>  $compressClaims  Claims comprimidas com DEFLATE + base64url
      */
     public function createToken(JWTSubject $subject, array $claims, array $compressClaims = []): string
     {
@@ -34,7 +34,7 @@ class JwtService
     }
 
     /**
-     * Compresses an array claim using raw DEFLATE (RFC 1951) + base64url encoding.
+     * Comprime uma claim de array com DEFLATE puro (RFC 1951) + base64url.
      */
     private function deflate(array $data): string
     {
@@ -51,7 +51,7 @@ class JwtService
                 $this->jwt()->invalidate();
             }
         } catch (\Exception) {
-            // Token might already be invalid
+            // O token pode já estar inválido
         } finally {
             $this->jwt()->unsetToken();
         }

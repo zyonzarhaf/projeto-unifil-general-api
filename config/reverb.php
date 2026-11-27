@@ -4,12 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Reverb Server
+    | Servidor Reverb padrão
     |--------------------------------------------------------------------------
     |
-    | This option controls the default server used by Reverb to handle
-    | incoming messages as well as broadcasting message to all your
-    | connected clients. At this time only "reverb" is supported.
+    | Servidor usado pelo Reverb para receber mensagens e transmiti-las aos
+    | clientes conectados. Por enquanto, só "reverb" é suportado.
     |
     */
 
@@ -17,12 +16,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Reverb Servers
+    | Servidores Reverb
     |--------------------------------------------------------------------------
     |
-    | Here you may define details for each of the supported Reverb servers.
-    | Each server has its own configuration options that are defined in
-    | the array below. You should ensure all the options are present.
+    | Cada servidor Reverb suportado, com as opções definidas no array abaixo.
+    | Todas as opções precisam estar presentes.
     |
     */
 
@@ -58,12 +56,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Reverb Applications
+    | Aplicações Reverb
     |--------------------------------------------------------------------------
     |
-    | Here you may define how Reverb applications are managed. If you choose
-    | to use the "config" provider, you may define an array of apps which
-    | your server will support, including their connection credentials.
+    | Como as aplicações do Reverb são gerenciadas. Com o provider "config",
+    | define-se o array das aplicações aceitas pelo servidor, com as credenciais
+    | de conexão.
     |
     */
 

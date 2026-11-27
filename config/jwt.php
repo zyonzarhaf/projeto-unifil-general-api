@@ -3,15 +3,14 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | JWT Authentication Secret
+    | Segredo de autenticação JWT
     |--------------------------------------------------------------------------
     |
-    | Don't forget to set this in your .env file, as it will be used to sign
-    | your tokens. A helper command is provided for this:
+    | Defina no .env: é usado para assinar os tokens. Há um comando para gerá-lo:
     | `php artisan jwt:secret`
     |
-    | Note: This will be used for Symmetric algorithms only (HMAC),
-    | since RSA and ECDSA use a private/public key combo (See below).
+    | Obs.: só vale para algoritmos simétricos (HMAC); RSA e ECDSA usam um par
+    | de chaves pública/privada (veja abaixo).
     |
     */
 
@@ -19,30 +18,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | JWT Authentication Keys
+    | Chaves de autenticação JWT
     |--------------------------------------------------------------------------
     |
-    | The algorithm you are using, will determine whether your tokens are
-    | signed with a random string (defined in `JWT_SECRET`) or using the
-    | following public & private keys.
+    | O algoritmo define se os tokens são assinados com uma string aleatória
+    | (`JWT_SECRET`) ou com as chaves pública e privada abaixo.
     |
-    | Symmetric Algorithms:
-    | HS256, HS384 & HS512 will use `JWT_SECRET`.
+    | Algoritmos simétricos:
+    | HS256, HS384 e HS512 usam `JWT_SECRET`.
     |
-    | Asymmetric Algorithms:
-    | RS256, RS384 & RS512 / ES256, ES384 & ES512 will use the keys below.
+    | Algoritmos assimétricos:
+    | RS256, RS384 e RS512 / ES256, ES384 e ES512 usam as chaves abaixo.
     |
     */
 
     'keys' => [
         /*
         |--------------------------------------------------------------------------
-        | Public Key
+        | Chave pública
         |--------------------------------------------------------------------------
         |
-        | A path or resource to your public key.
+        | Caminho ou recurso da chave pública.
         |
-        | E.g. 'file://path/to/public/key'
+        | Ex.: 'file://path/to/public/key'
         |
         */
 
@@ -50,12 +48,12 @@ return [
 
         /*
         |--------------------------------------------------------------------------
-        | Private Key
+        | Chave privada
         |--------------------------------------------------------------------------
         |
-        | A path or resource to your private key.
+        | Caminho ou recurso da chave privada.
         |
-        | E.g. 'file://path/to/private/key'
+        | Ex.: 'file://path/to/private/key'
         |
         */
 
@@ -63,10 +61,10 @@ return [
 
         /*
         |--------------------------------------------------------------------------
-        | Passphrase
+        | Senha
         |--------------------------------------------------------------------------
         |
-        | The passphrase for your private key. Can be null if none set.
+        | Senha da chave privada. Pode ser null se não houver.
         |
         */
 
@@ -75,17 +73,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | JWT time to live
+    | Validade do JWT
     |--------------------------------------------------------------------------
     |
-    | Specify the length of time (in minutes) that the token will be valid for.
-    | Defaults to 1 hour.
+    | Tempo (em minutos) durante o qual o token é válido. O padrão é 1 hora.
     |
-    | You can also set this to null, to yield a never expiring token.
-    | Some people may want this behaviour for e.g. a mobile app.
-    | This is not particularly recommended, so make sure you have appropriate
-    | systems in place to revoke the token if necessary.
-    | Notice: If you set this to null you should remove 'exp' element from 'required_claims' list.
+    | Com null, o token nunca expira, o que alguns querem para, por exemplo,
+    | um app mobile.
+    | Não é recomendado: garanta que haja como revogar o token se necessário.
+    | Atenção: com null, remova 'exp' da lista 'required_claims'.
     |
     */
 
@@ -93,27 +89,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Refresh time to live
+    | Validade da renovação
     |--------------------------------------------------------------------------
     |
-    | Specify the length of time (in minutes) that the token can be refreshed within.
-    | This defines the refresh window, during which the user can refresh their token
-    | before re-authentication is required.
+    | Tempo (em minutos) durante o qual o token pode ser renovado: é a janela
+    | em que o usuário renova o token sem precisar se autenticar de novo.
     |
-    | By default, a refresh will NOT issue a new "iat" (issued at) timestamp. If changed
-    | to true, each refresh will issue a new "iat" timestamp, extending the refresh
-    | period from the most recent refresh. This results in a rolling refresh
+    | Por padrão, a renovação NÃO emite um novo "iat" (issued at). Com true,
+    | cada renovação emite um novo "iat" e estende o prazo a partir da última
+    | renovação, resultando em uma janela móvel.
     |
-    | To retain a fluid refresh window from the last refresh action (i.e., the behavior between
-    | version 2.5.0 and 2.8.2), set "refresh_iat" to true. With this setting, the refresh
-    | window will renew with each subsequent refresh.
+    | Para manter uma janela fluida a partir da última renovação (o comportamento entre
+    | as versões 2.5.0 e 2.8.2), defina "refresh_iat" como true. Assim, a janela
+    | se renova a cada renovação.
     |
-    | The refresh ttl defaults to 2 weeks.
+    | O padrão é 2 semanas.
     |
-    | You can also set this to null, to yield an infinite refresh time.
-    | Some may want this instead of never expiring tokens for e.g. a mobile app.
-    | This is not particularly recommended, so make sure you have appropriate
-    | systems in place to revoke the token if necessary.
+    | Com null, a renovação não tem prazo, o que alguns preferem a tokens que
+    | nunca expiram, por exemplo, em um app mobile.
+    | Não é recomendado: garanta que haja como revogar o token se necessário.
     |
     */
 
@@ -122,13 +116,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | JWT hashing algorithm
+    | Algoritmo de hash do JWT
     |--------------------------------------------------------------------------
     |
-    | Specify the hashing algorithm that will be used to sign the token.
+    | Algoritmo de hash usado para assinar o token.
     |
-    | See here: https://github.com/namshi/jose/tree/master/src/Namshi/JOSE/Signer/OpenSSL
-    | for possible values.
+    | Valores possíveis: https://github.com/namshi/jose/tree/master/src/Namshi/JOSE/Signer/OpenSSL
     |
     */
 
@@ -136,12 +129,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Required Claims
+    | Claims obrigatórias
     |--------------------------------------------------------------------------
     |
-    | Specify the required claims that must exist in any token.
-    | A TokenInvalidException will be thrown if any of these claims are not
-    | present in the payload.
+    | Claims que todo token precisa ter. Se alguma faltar no payload, é lançada
+    | uma TokenInvalidException.
     |
     */
 
@@ -156,14 +148,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Persistent Claims
+    | Claims persistentes
     |--------------------------------------------------------------------------
     |
-    | Specify the claim keys to be persisted when refreshing a token.
-    | `sub` and `iat` will automatically be persisted, in
-    | addition to the these claims.
+    | Claims mantidas na renovação do token, além de `sub` e `iat`, que são
+    | mantidas automaticamente.
     |
-    | Note: If a claim does not exist then it will be ignored.
+    | Obs.: claim inexistente é ignorada.
     |
     */
 
@@ -174,18 +165,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Lock Subject
+    | Travar o subject
     |--------------------------------------------------------------------------
     |
-    | This will determine whether a `prv` claim is automatically added to
-    | the token. The purpose of this is to ensure that if you have multiple
-    | authentication models e.g. `App\User` & `App\OtherPerson`, then we
-    | should prevent one authentication request from impersonating another,
-    | if 2 tokens happen to have the same id across the 2 different models.
+    | Define se a claim `prv` é adicionada ao token automaticamente. Com vários
+    | models de autenticação (ex.: `App\User` e `App\OtherPerson`), impede que
+    | uma requisição se passe por outra quando dois tokens têm o mesmo id em
+    | models diferentes.
     |
-    | Under specific circumstances, you may want to disable this behaviour
-    | e.g. if you only have one authentication model, then you would save
-    | a little on token size.
+    | Em casos específicos, como quando há um só model de autenticação, dá
+    | para desligar e economizar um pouco no tamanho do token.
     |
     */
 
@@ -193,16 +182,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Leeway
+    | Tolerância
     |--------------------------------------------------------------------------
     |
-    | This property gives the jwt timestamp claims some "leeway".
-    | Meaning that if you have any unavoidable slight clock skew on
-    | any of your servers then this will afford you some level of cushioning.
+    | Dá uma "tolerância" às claims de tempo do JWT, para absorver pequenas
+    | diferenças de relógio entre os servidores.
     |
-    | This applies to the claims `iat`, `nbf` and `exp`.
+    | Vale para as claims `iat`, `nbf` e `exp`.
     |
-    | Specify in seconds - only if you know you need it.
+    | Em segundos; use só se souber que precisa.
     |
     */
 
@@ -210,11 +198,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Blacklist Enabled
+    | Blacklist ativa
     |--------------------------------------------------------------------------
     |
-    | In order to invalidate tokens, you must have the blacklist enabled.
-    | If you do not want or need this functionality, then set this to false.
+    | Para invalidar tokens, a blacklist precisa estar ativa. Se não precisar
+    | disso, use false.
     |
     */
 
@@ -222,14 +210,13 @@ return [
 
     /*
     | -------------------------------------------------------------------------
-    | Blacklist Grace Period
+    | Carência da blacklist
     | -------------------------------------------------------------------------
     |
-    | When multiple concurrent requests are made with the same JWT,
-    | it is possible that some of them fail, due to token regeneration
-    | on every request.
+    | Com várias requisições simultâneas usando o mesmo JWT, algumas podem
+    | falhar porque o token é regenerado a cada requisição.
     |
-    | Set grace period in seconds to prevent parallel request failure.
+    | A carência, em segundos, evita a falha das requisições paralelas.
     |
     */
 
@@ -237,10 +224,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Show blacklisted token option
+    | Exibir token da blacklist
     |--------------------------------------------------------------------------
     |
-    | Specify if you want to show black listed token exception on the laravel logs.
+    | Define se a exceção de token na blacklist aparece nos logs do Laravel.
     |
     */
 
@@ -248,17 +235,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cookies encryption
+    | Criptografia dos cookies
     |--------------------------------------------------------------------------
     |
-    | By default Laravel encrypt cookies for security reason.
-    | If you decide to not decrypt cookies, you will have to configure Laravel
-    | to not encrypt your cookie token by adding its name into the $except
-    | array available in the middleware "EncryptCookies" provided by Laravel.
-    | see https://laravel.com/docs/master/responses#cookies-and-encryption
-    | for details.
+    | Por segurança, o Laravel criptografa os cookies por padrão. Para não
+    | descriptografar os cookies, configure o Laravel para não criptografar o
+    | cookie do token, incluindo o nome dele no array $except do middleware
+    | "EncryptCookies" do Laravel. Detalhes em
+    | https://laravel.com/docs/master/responses#cookies-and-encryption
     |
-    | Set it to true if you want to decrypt cookies.
+    | Use true para descriptografar os cookies.
     |
     */
 
@@ -266,10 +252,10 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cookie key name
+    | Nome do cookie
     |--------------------------------------------------------------------------
     |
-    | Specify the cookie key name that you would like to use for the cookie token.
+    | Nome do cookie que guarda o token.
     |
     */
 
@@ -280,17 +266,17 @@ return [
     | Providers
     |--------------------------------------------------------------------------
     |
-    | Specify the various providers used throughout the package.
+    | Providers usados pelo pacote.
     |
     */
 
     'providers' => [
         /*
         |--------------------------------------------------------------------------
-        | JWT Provider
+        | Provider do JWT
         |--------------------------------------------------------------------------
         |
-        | Specify the provider that is used to create and decode the tokens.
+        | Provider que cria e decodifica os tokens.
         |
         */
 
@@ -298,10 +284,10 @@ return [
 
         /*
         |--------------------------------------------------------------------------
-        | Authentication Provider
+        | Provider de autenticação
         |--------------------------------------------------------------------------
         |
-        | Specify the provider that is used to authenticate users.
+        | Provider que autentica os usuários.
         |
         */
 
@@ -309,10 +295,10 @@ return [
 
         /*
         |--------------------------------------------------------------------------
-        | Storage Provider
+        | Provider de armazenamento
         |--------------------------------------------------------------------------
         |
-        | Specify the provider that is used to store tokens in the blacklist.
+        | Provider que guarda os tokens da blacklist.
         |
         */
 
