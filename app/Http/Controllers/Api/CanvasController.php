@@ -13,7 +13,7 @@ class CanvasController extends Controller
 {
     public function show(int $metodologia): JsonResponse
     {
-        Gate::authorize('metodologias.show');
+        Gate::authorize('metodologias.visualizar');
 
         $model = Metodologia::query()->findOrFail($metodologia);
 
@@ -22,7 +22,7 @@ class CanvasController extends Controller
 
     public function update(CanvasUpdateRequest $request, int $metodologia): JsonResponse
     {
-        Gate::authorize('metodologias.update');
+        Gate::authorize('metodologias.atualizar');
 
         $model = Metodologia::query()->findOrFail($metodologia);
 

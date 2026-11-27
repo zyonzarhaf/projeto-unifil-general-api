@@ -18,7 +18,7 @@ class StatusController extends Controller
 {
     public function index(StatusIndexRequest $request): JsonResponse
     {
-        Gate::authorize('status.list');
+        Gate::authorize('status.listar');
 
         $items = QueryBuilder::for(Status::query()->forSelectedProjeto())
             ->allowedFilters([
@@ -34,7 +34,7 @@ class StatusController extends Controller
 
     public function store(StatusStoreRequest $request): JsonResponse
     {
-        Gate::authorize('status.create');
+        Gate::authorize('status.criar');
 
         $status = (new Status)->createStatus($request);
 
@@ -43,7 +43,7 @@ class StatusController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('status.show');
+        Gate::authorize('status.visualizar');
 
         $status = Status::query()->forSelectedProjeto()->findOrFail($id);
 
@@ -52,7 +52,7 @@ class StatusController extends Controller
 
     public function update(StatusUpdateRequest $request, int $id): JsonResponse
     {
-        Gate::authorize('status.update');
+        Gate::authorize('status.atualizar');
 
         $status = Status::query()->forSelectedProjeto()->findOrFail($id);
         $status->updateStatus($request);
@@ -62,7 +62,7 @@ class StatusController extends Controller
 
     public function destroy(int $id): Response
     {
-        Gate::authorize('status.delete');
+        Gate::authorize('status.excluir');
 
         $status = Status::query()->forSelectedProjeto()->findOrFail($id);
         $status->delete();

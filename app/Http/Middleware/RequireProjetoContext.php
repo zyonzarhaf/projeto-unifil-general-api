@@ -13,10 +13,6 @@ class RequireProjetoContext
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->hasRole('super-admin')) {
-            return $next($request);
-        }
-
         if (! app()->bound('current_projeto_id')) {
             return response()->json(['error' => 'No project selected'], 403);
         }

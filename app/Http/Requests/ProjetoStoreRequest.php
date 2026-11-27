@@ -14,8 +14,8 @@ class ProjetoStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'metodologia_id' => ['nullable', 'exists:metodologias,id'],
-            'status_id' => ['nullable', 'exists:status,id'],
+            'metodologia_id' => ['required', 'exists:metodologias,id'],
+            'status_id' => ['required', 'exists:status,id'],
             'titulo' => ['required', 'string', 'max:255'],
             'descricao' => ['nullable', 'string'],
             'data_inicio' => ['nullable', 'date_format:Y-m-d'],

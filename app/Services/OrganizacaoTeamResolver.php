@@ -7,6 +7,12 @@ use Spatie\Permission\Contracts\PermissionsTeamResolver;
 
 class OrganizacaoTeamResolver implements PermissionsTeamResolver
 {
+    /**
+     * Team dos papéis fora de organização (super-administrador, backoffice).
+     * model_has_roles.team_id não aceita null.
+     */
+    public const TEAM_SUPER_ADMINISTRADOR = 0;
+
     public function setPermissionsTeamId(int|string|Model|null $id): void
     {
         if ($id instanceof Model) {
@@ -18,10 +24,12 @@ class OrganizacaoTeamResolver implements PermissionsTeamResolver
 
     public function getPermissionsTeamId(): int|string|null
     {
-        if (app()->bound('current_organizacao_id')) {
-            return app('current_organizacao_id');
+        // spatie_team_id tem precedência quando setado explicitamente
+        // (ex: ao atribuir papéis em organizações diferentes do contexto atual)
+        if (app()->bound('spatie_team_id')) {
+            return app('spatie_team_id');
         }
 
-        return app()->bound('spatie_team_id') ? app('spatie_team_id') : null;
+        return app()->bound('current_organizacao_id') ? app('current_organizacao_id') : null;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Usuario;
 use App\Services\Auth\TokenDeliveryStrategy;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\UserProvider;
@@ -31,12 +32,11 @@ class JwtAuthService
 
         $this->jwtService->blacklistCurrentToken();
 
-        $claims = array_merge($this->delivery->prepare(), [
-            'usuario_nome' => $user->nome,
-            'usuario_sobrenome' => $user->sobrenome,
-            'usuario_usuario' => $user->usuario,
-            'usuario_email' => $user->email,
-            'usuario_papel' => null,
+        // Login não tem organização: só o super-administrador sai com permissões
+        setPermissionsTeamId(OrganizacaoTeamResolver::TEAM_SUPER_ADMINISTRADOR);
+
+        $claims = array_merge($this->delivery->prepare(), $this->claimsDoUsuario($user), [
+            'usuario_papel' => $user->isSuperAdministrador() ? 'super-administrador' : null,
             'organizacao_id' => null,
             'organizacao_nome' => null,
             'projeto_id' => null,
@@ -72,5 +72,32 @@ class JwtAuthService
         $token = $this->jwtService->createToken($user, $claims, ['permissions']);
 
         return $this->delivery->deliver($token);
+    }
+
+    /** Reemite o token com os dados atuais do usuário, mantendo organização e projeto */
+    public function reemitir(Usuario $user): ?string
+    {
+        $existingClaims = $this->jwtService->getCustomClaims();
+
+        $this->jwtService->blacklistCurrentToken();
+
+        $claims = array_merge($existingClaims, $this->delivery->prepare(), $this->claimsDoUsuario($user), [
+            'permissions' => $user->getPermissionsViaRoles()->pluck('name')->toArray(),
+        ]);
+
+        $token = $this->jwtService->createToken($user, $claims, ['permissions']);
+
+        return $this->delivery->deliver($token);
+    }
+
+    /** @return array<string, mixed> */
+    private function claimsDoUsuario(Usuario $user): array
+    {
+        return [
+            'usuario_nome' => $user->nome,
+            'usuario_sobrenome' => $user->sobrenome,
+            'usuario_usuario' => $user->usuario,
+            'usuario_email' => $user->email,
+        ];
     }
 }

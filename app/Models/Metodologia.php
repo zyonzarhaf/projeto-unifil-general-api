@@ -52,7 +52,9 @@ class Metodologia extends OrganizacaoModel
 
     public function updateCanvas(CanvasUpdateRequest $request): self
     {
-        $this->canvas_state = $request->validated()['canvas_state'];
+        // input() em vez de validated(): validated() descarta os campos sem regra
+        // (position, data, type...), que o front precisa de volta
+        $this->canvas_state = $request->input('canvas_state');
         $this->save();
 
         return $this;

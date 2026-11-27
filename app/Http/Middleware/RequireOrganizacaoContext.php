@@ -13,10 +13,6 @@ class RequireOrganizacaoContext
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()?->hasRole('super-admin')) {
-            return $next($request);
-        }
-
         if (! app()->bound('current_organizacao_id')) {
             return response()->json(['error' => 'No organization selected'], 403);
         }

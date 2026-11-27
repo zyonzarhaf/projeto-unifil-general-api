@@ -16,11 +16,18 @@ use Spatie\QueryBuilder\QueryBuilder;
 
 class MetodologiaController extends Controller
 {
+    // Etapas na ordem da metodologia, para a resposta listar as descrições
+    private function etapasOrdenadas(): array
+    {
+        return ['etapas' => fn ($query) => $query->orderBy('ordem')->orderBy('id')];
+    }
+
     public function index(MetodologiaIndexRequest $request): JsonResponse
     {
-        Gate::authorize('metodologias.list');
+        Gate::authorize('metodologias.listar');
 
         $items = QueryBuilder::for(Metodologia::query())
+            ->with($this->etapasOrdenadas())
             ->withCount('etapas')
             ->allowedFilters([
                 AllowedFilter::exact('id'),
@@ -35,37 +42,40 @@ class MetodologiaController extends Controller
 
     public function store(MetodologiaStoreRequest $request): JsonResponse
     {
-        Gate::authorize('metodologias.create');
+        Gate::authorize('metodologias.criar');
 
         $metodologia = (new Metodologia)->createMetodologia($request);
-        $metodologia->loadCount('etapas');
+        $metodologia->load($this->etapasOrdenadas())->loadCount('etapas');
 
         return (new MetodologiaResource($metodologia))->response()->setStatusCode(201);
     }
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('metodologias.show');
+        Gate::authorize('metodologias.visualizar');
 
-        $metodologia = Metodologia::query()->withCount('etapas')->findOrFail($id);
+        $metodologia = Metodologia::query()
+            ->with($this->etapasOrdenadas())
+            ->withCount('etapas')
+            ->findOrFail($id);
 
         return (new MetodologiaResource($metodologia))->response();
     }
 
     public function update(MetodologiaUpdateRequest $request, int $id): JsonResponse
     {
-        Gate::authorize('metodologias.update');
+        Gate::authorize('metodologias.atualizar');
 
         $metodologia = Metodologia::query()->findOrFail($id);
         $metodologia->updateMetodologia($request);
-        $metodologia->loadCount('etapas');
+        $metodologia->load($this->etapasOrdenadas())->loadCount('etapas');
 
         return (new MetodologiaResource($metodologia))->response();
     }
 
     public function destroy(int $id): Response
     {
-        Gate::authorize('metodologias.delete');
+        Gate::authorize('metodologias.excluir');
 
         $metodologia = Metodologia::query()->findOrFail($id);
         $metodologia->delete();

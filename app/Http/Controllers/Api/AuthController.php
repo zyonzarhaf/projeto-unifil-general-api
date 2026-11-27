@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\ResetPasswordRequest;
-use App\Http\Resources\AuthMeResource;
-use App\Models\Projeto;
 use App\Models\Usuario;
 use App\Services\JwtAuthService;
 use Illuminate\Http\JsonResponse;
@@ -22,9 +20,8 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $result = $this->authService->login($request->email, $request->password);
-        $me = (new AuthMeResource($result['user'], null, null))->resolve();
 
-        return response()->json(['data' => array_merge($me, ['token' => $result['token']])]);
+        return response()->json(['data' => ['token' => $result['token']]]);
     }
 
     public function logout(): JsonResponse
@@ -32,25 +29,6 @@ class AuthController extends Controller
         $this->authService->logout();
 
         return response()->json(['message' => 'Logout realizado com sucesso']);
-    }
-
-    public function me(Request $request): JsonResponse
-    {
-        $organizacao = app()->bound('current_organizacao') ? app('current_organizacao') : null;
-
-        $projeto = null;
-        $projetoId = app()->bound('current_projeto_id') ? app('current_projeto_id') : null;
-
-        if ($projetoId && $organizacao) {
-            $projeto = Projeto::withoutGlobalScopes()
-                ->where('id', $projetoId)
-                ->where('organizacao_id', $organizacao->id)
-                ->first();
-        }
-
-        $me = (new AuthMeResource($request->user(), $organizacao, $projeto))->resolve();
-
-        return response()->json(['data' => $me]);
     }
 
     public function refresh(Request $request): JsonResponse

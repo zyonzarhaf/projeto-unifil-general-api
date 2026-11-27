@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Usuario;
+use App\Services\OrganizacaoTeamResolver;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -11,7 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
+        $this->call(PapeisEPermissoesSeeder::class);
 
         $usuario = Usuario::create([
             'nome' => 'Admin',
@@ -36,7 +37,19 @@ class DatabaseSeeder extends Seeder
         ]);
 
         setPermissionsTeamId($organizacaoId);
-        $usuario->assignRole('admin');
+        $usuario->assignRole('administrador');
+
+        $superAdministrador = Usuario::create([
+            'nome' => 'Super',
+            'sobrenome' => 'Administrador',
+            'usuario' => 'superadmin',
+            'email' => 'superadmin@test.com',
+            'password' => Hash::make('12345678'),
+        ]);
+
+        setPermissionsTeamId(OrganizacaoTeamResolver::TEAM_SUPER_ADMINISTRADOR);
+        $superAdministrador->assignRole('super-administrador');
+        setPermissionsTeamId($organizacaoId);
 
         $this->call([
             UsuarioSeeder::class,

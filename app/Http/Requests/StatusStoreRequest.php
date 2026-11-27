@@ -14,7 +14,6 @@ class StatusStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'projeto_id' => ['required', 'exists:projetos,id'],
             'descricao' => ['required', 'string', 'max:100'],
         ];
     }

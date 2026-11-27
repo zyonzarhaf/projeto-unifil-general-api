@@ -22,9 +22,9 @@ class ProjetoController extends Controller
 {
     public function index(ProjetoIndexRequest $request): JsonResponse
     {
-        Gate::authorize('projetos.list');
+        Gate::authorize('projetos.listar');
 
-        $projetos = QueryBuilder::for(Projeto::query()->forSelectedProjeto())
+        $projetos = QueryBuilder::for(Projeto::query())
             ->with(['metodologia', 'status'])
             ->withCount('tarefas')
             ->allowedFilters([
@@ -62,7 +62,7 @@ class ProjetoController extends Controller
 
     public function store(ProjetoStoreRequest $request): JsonResponse
     {
-        Gate::authorize('projetos.create');
+        Gate::authorize('projetos.criar');
 
         $projeto = (new Projeto)->createProjeto($request);
         $projeto->load(['metodologia', 'status']);
@@ -72,18 +72,18 @@ class ProjetoController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('projetos.show');
+        Gate::authorize('projetos.visualizar');
 
-        $projeto = Projeto::query()->forSelectedProjeto()->with(['metodologia', 'status'])->findOrFail($id);
+        $projeto = Projeto::query()->with(['metodologia', 'status'])->findOrFail($id);
 
         return (new ProjetoResource($projeto))->response();
     }
 
     public function update(ProjetoUpdateRequest $request, int $id): JsonResponse
     {
-        Gate::authorize('projetos.update');
+        Gate::authorize('projetos.atualizar');
 
-        $projeto = Projeto::query()->forSelectedProjeto()->findOrFail($id);
+        $projeto = Projeto::query()->findOrFail($id);
         $projeto->updateProjeto($request);
         $projeto->load(['metodologia', 'status']);
 
@@ -92,9 +92,9 @@ class ProjetoController extends Controller
 
     public function destroy(int $id): Response
     {
-        Gate::authorize('projetos.delete');
+        Gate::authorize('projetos.excluir');
 
-        $projeto = Projeto::query()->forSelectedProjeto()->findOrFail($id);
+        $projeto = Projeto::query()->findOrFail($id);
         $projeto->delete();
 
         return response()->noContent();

@@ -22,7 +22,7 @@ class TarefaController extends Controller
 {
     public function index(TarefaIndexRequest $request): JsonResponse
     {
-        Gate::authorize('tarefas.list');
+        Gate::authorize('tarefas.listar');
 
         $tarefas = QueryBuilder::for(Tarefa::query()->forSelectedProjeto())
             ->with(['projeto', 'etapa', 'status', 'usuario'])
@@ -62,7 +62,7 @@ class TarefaController extends Controller
 
     public function store(TarefaStoreRequest $request): JsonResponse
     {
-        Gate::authorize('tarefas.create');
+        Gate::authorize('tarefas.criar');
 
         $tarefa = (new Tarefa)->createTarefa($request);
         $tarefa->load(['projeto', 'etapa', 'status', 'usuario']);
@@ -72,7 +72,7 @@ class TarefaController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('tarefas.show');
+        Gate::authorize('tarefas.visualizar');
 
         $tarefa = Tarefa::query()->forSelectedProjeto()->with(['projeto', 'etapa', 'status', 'usuario'])->findOrFail($id);
 
@@ -81,7 +81,7 @@ class TarefaController extends Controller
 
     public function update(TarefaUpdateRequest $request, int $id): JsonResponse
     {
-        Gate::authorize('tarefas.update');
+        Gate::authorize('tarefas.atualizar');
 
         $tarefa = Tarefa::query()->forSelectedProjeto()->findOrFail($id);
         $tarefa->updateTarefa($request);
@@ -92,7 +92,7 @@ class TarefaController extends Controller
 
     public function destroy(int $id): Response
     {
-        Gate::authorize('tarefas.delete');
+        Gate::authorize('tarefas.excluir');
 
         $tarefa = Tarefa::query()->forSelectedProjeto()->findOrFail($id);
         $tarefa->delete();

@@ -4,13 +4,13 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CanvasController;
 use App\Http\Controllers\Api\ComentarioController;
 use App\Http\Controllers\Api\CsrfCookieController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\EtapaController;
 use App\Http\Controllers\Api\MetodologiaController;
-use App\Http\Controllers\Api\OrganizacaoCtxController;
+use App\Http\Controllers\Api\OrganizacaoController;
 use App\Http\Controllers\Api\PapelController;
-use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\ProjetoController;
-use App\Http\Controllers\Api\ProjetoCtxController;
+use App\Http\Controllers\Api\SessaoController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TarefaController;
 use App\Http\Controllers\Api\UsuarioController;
@@ -52,18 +52,26 @@ Route::middleware(['auth:api', 'resolve.organizacao', 'resolve.projeto'])->group
 
     // Sessão
     Route::controller(AuthController::class)->group(function () {
-        Route::get('me', 'me');
         Route::post('logout', 'logout');
         Route::post('refresh', 'refresh');
     });
 
-    // Perfil
-    Route::get('perfil', [PerfilController::class, 'show']);
-    Route::put('perfil', [PerfilController::class, 'update']);
+    // Organizações (backoffice: super-administrador, sem organização na sessão)
+    Route::apiResource('organizacoes', OrganizacaoController::class)
+        ->parameters(['organizacoes' => 'organizacao']);
 
-    // Contexto de organização
-    Route::get('organizacao-context', [OrganizacaoCtxController::class, 'index']);
-    Route::post('organizacao-context', [OrganizacaoCtxController::class, 'switch']);
+    // Usuários: super-administrador em todas as organizações, administrador na da
+    // sessão; qualquer um vê e edita a si mesmo
+    Route::apiResource('usuarios', UsuarioController::class)
+        ->parameters(['usuarios' => 'usuario']);
+
+    // Organização e projeto da sessão
+    Route::controller(SessaoController::class)->prefix('sessao')->group(function () {
+        Route::get('organizacao', 'index');
+        Route::get('projeto', 'index');
+        Route::post('organizacao', 'store');
+        Route::post('projeto', 'store');
+    });
 });
 
 /*
@@ -73,10 +81,6 @@ Route::middleware(['auth:api', 'resolve.organizacao', 'resolve.projeto'])->group
 */
 
 Route::middleware(['auth:api', 'resolve.organizacao', 'resolve.projeto', 'require.organizacao'])->group(function () {
-
-    // Contexto de projeto
-    Route::get('projeto-context', [ProjetoCtxController::class, 'index']);
-    Route::post('projeto-context', [ProjetoCtxController::class, 'switch']);
 
     // Projetos
     Route::apiResource('projetos', ProjetoController::class)
@@ -103,9 +107,8 @@ Route::middleware(['auth:api', 'resolve.organizacao', 'resolve.projeto', 'requir
 
 Route::middleware(['auth:api', 'resolve.organizacao', 'resolve.projeto', 'require.organizacao', 'require.projeto'])->group(function () {
 
-    // Usuários
-    Route::apiResource('usuarios', UsuarioController::class)
-        ->parameters(['usuarios' => 'usuario']);
+    // Dashboard
+    Route::get('dashboard', DashboardController::class);
 
     // Tarefas
     Route::apiResource('tarefas', TarefaController::class)

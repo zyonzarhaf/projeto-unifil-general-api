@@ -48,6 +48,11 @@ class Comentario extends OrganizacaoModel
     {
         $this->fill($request->validated());
         $this->user_id = $request->user()->id;
+        if ($this->parent_id) {
+            $this->tarefa_id = self::withTrashed()->findOrFail($this->parent_id)->tarefa_id;
+        }
+
+        $this->projeto_id = Tarefa::findOrFail($this->tarefa_id)->projeto_id;
         $this->save();
 
         return $this;

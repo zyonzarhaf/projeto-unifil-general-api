@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Organizacao;
 use App\Services\JwtService;
+use App\Services\OrganizacaoTeamResolver;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -18,6 +19,9 @@ class ResolveOrganizacaoContext
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Sem organização na sessão valem só os papéis do backoffice
+        setPermissionsTeamId(OrganizacaoTeamResolver::TEAM_SUPER_ADMINISTRADOR);
+
         $organizacaoId = $this->jwtService->getClaim('organizacao_id');
 
         if (! $organizacaoId) {

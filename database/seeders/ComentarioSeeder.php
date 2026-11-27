@@ -62,6 +62,7 @@ class ComentarioSeeder extends Seeder
 
                 $id = DB::table('comentarios')->insertGetId([
                     'tarefa_id' => $tarefa->id,
+                    'projeto_id' => $tarefa->projeto_id,
                     'user_id' => $userId,
                     'parent_id' => $isReply ? $parentId : null,
                     'conteudo' => $msg['conteudo'],

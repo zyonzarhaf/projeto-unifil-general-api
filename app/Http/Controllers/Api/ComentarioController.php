@@ -18,9 +18,9 @@ class ComentarioController extends Controller
 {
     public function index(ComentarioIndexRequest $request): JsonResponse
     {
-        Gate::authorize('comentarios.list');
+        Gate::authorize('comentarios.listar');
 
-        $comentarios = QueryBuilder::for(Comentario::query()->forSelectedProjeto())
+        $comentarios = QueryBuilder::for(Comentario::query()->withTrashed()->forSelectedProjeto())
             ->with(['tarefa', 'usuario'])
             ->allowedFilters([AllowedFilter::exact('id'), AllowedFilter::exact('tarefa_id')])
             ->allowedSorts(['id', 'created_at'])
@@ -33,7 +33,7 @@ class ComentarioController extends Controller
 
     public function store(ComentarioStoreRequest $request): JsonResponse
     {
-        Gate::authorize('comentarios.create');
+        Gate::authorize('comentarios.criar');
 
         $comentario = (new Comentario)->createComentario($request);
         $comentario->load(['tarefa', 'usuario']);
@@ -43,7 +43,7 @@ class ComentarioController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('comentarios.show');
+        Gate::authorize('comentarios.visualizar');
 
         $comentario = Comentario::query()->forSelectedProjeto()->with(['tarefa', 'usuario'])->findOrFail($id);
 
@@ -52,7 +52,7 @@ class ComentarioController extends Controller
 
     public function update(ComentarioUpdateRequest $request, int $id): JsonResponse
     {
-        Gate::authorize('comentarios.update');
+        Gate::authorize('comentarios.atualizar');
 
         $comentario = Comentario::query()->forSelectedProjeto()->findOrFail($id);
         $comentario->updateComentario($request);
@@ -63,7 +63,7 @@ class ComentarioController extends Controller
 
     public function destroy(int $id): Response
     {
-        Gate::authorize('comentarios.delete');
+        Gate::authorize('comentarios.excluir');
 
         $comentario = Comentario::query()->forSelectedProjeto()->findOrFail($id);
         $comentario->delete();

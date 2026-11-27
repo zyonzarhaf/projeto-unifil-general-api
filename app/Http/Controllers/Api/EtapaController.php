@@ -20,7 +20,7 @@ class EtapaController extends Controller
 {
     public function index(EtapaIndexRequest $request): JsonResponse
     {
-        Gate::authorize('etapas.list');
+        Gate::authorize('etapas.listar');
 
         $etapas = QueryBuilder::for(Etapa::query())
             ->with(['metodologia'])
@@ -51,7 +51,7 @@ class EtapaController extends Controller
 
     public function store(EtapaStoreRequest $request): JsonResponse
     {
-        Gate::authorize('etapas.create');
+        Gate::authorize('etapas.criar');
 
         $etapa = (new Etapa)->createEtapa($request);
         $etapa->load(['metodologia']);
@@ -61,7 +61,7 @@ class EtapaController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('etapas.show');
+        Gate::authorize('etapas.visualizar');
 
         $etapa = Etapa::query()->with(['metodologia'])->findOrFail($id);
 
@@ -70,7 +70,7 @@ class EtapaController extends Controller
 
     public function update(EtapaUpdateRequest $request, int $id): JsonResponse
     {
-        Gate::authorize('etapas.update');
+        Gate::authorize('etapas.atualizar');
 
         $etapa = Etapa::query()->findOrFail($id);
         $etapa->updateEtapa($request);
@@ -81,7 +81,7 @@ class EtapaController extends Controller
 
     public function destroy(int $id): Response
     {
-        Gate::authorize('etapas.delete');
+        Gate::authorize('etapas.excluir');
 
         $etapa = Etapa::query()->findOrFail($id);
         $etapa->delete();

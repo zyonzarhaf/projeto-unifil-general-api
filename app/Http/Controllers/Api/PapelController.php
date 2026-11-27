@@ -18,7 +18,7 @@ class PapelController extends Controller
 {
     public function index(PapelIndexRequest $request): JsonResponse
     {
-        Gate::authorize('papeis.list');
+        Gate::authorize('papeis.listar');
 
         $items = QueryBuilder::for(Papel::query()->forSelectedProjeto())
             ->allowedFilters([
@@ -34,7 +34,7 @@ class PapelController extends Controller
 
     public function store(PapelStoreRequest $request): JsonResponse
     {
-        Gate::authorize('papeis.create');
+        Gate::authorize('papeis.criar');
 
         $papel = (new Papel)->createPapel($request);
 
@@ -43,7 +43,7 @@ class PapelController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        Gate::authorize('papeis.show');
+        Gate::authorize('papeis.visualizar');
 
         $papel = Papel::query()->forSelectedProjeto()->findOrFail($id);
 
@@ -52,7 +52,7 @@ class PapelController extends Controller
 
     public function update(PapelUpdateRequest $request, int $id): JsonResponse
     {
-        Gate::authorize('papeis.update');
+        Gate::authorize('papeis.atualizar');
 
         $papel = Papel::query()->forSelectedProjeto()->findOrFail($id);
         $papel->updatePapel($request);
@@ -62,7 +62,7 @@ class PapelController extends Controller
 
     public function destroy(int $id): Response
     {
-        Gate::authorize('papeis.delete');
+        Gate::authorize('papeis.excluir');
 
         $papel = Papel::query()->forSelectedProjeto()->findOrFail($id);
         $papel->delete();

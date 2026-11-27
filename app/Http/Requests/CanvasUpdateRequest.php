@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Etapa;
+use App\Models\Projeto;
+use App\Models\Status;
+use App\Models\Tarefa;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\DB;
 
 class CanvasUpdateRequest extends FormRequest
 {
@@ -88,10 +91,10 @@ class CanvasUpdateRequest extends FormRequest
     private function validateEntityBindings($validator, array $nodes): void
     {
         $allowedEntities = [
-            'etapa' => 'etapas',
-            'tarefa' => 'tarefas',
-            'projeto' => 'projetos',
-            'status' => 'status',
+            'etapa' => Etapa::class,
+            'tarefa' => Tarefa::class,
+            'projeto' => Projeto::class,
+            'status' => Status::class,
         ];
 
         foreach ($nodes as $i => $node) {
@@ -123,9 +126,9 @@ class CanvasUpdateRequest extends FormRequest
                 continue;
             }
 
-            // Verifica existência no banco
-            $table = $allowedEntities[$type];
-            if (! DB::table($table)->where('id', $id)->exists()) {
+            // Verifica existência via model para aplicar o OrganizacaoScope
+            $model = $allowedEntities[$type];
+            if (! $model::query()->whereKey($id)->exists()) {
                 $validator->errors()->add(
                     "canvas_state.nodes.{$i}.entity_id",
                     "Registro {$type}#{$id} não encontrado."

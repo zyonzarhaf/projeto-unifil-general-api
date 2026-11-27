@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Http\Requests\ProjetoStoreRequest;
 use App\Http\Requests\ProjetoUpdateRequest;
-use App\Models\Traits\FiltersByProjeto;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,8 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Projeto extends OrganizacaoModel
 {
-    use FiltersByProjeto;
-
     protected $table = 'projetos';
 
     protected $fillable = [

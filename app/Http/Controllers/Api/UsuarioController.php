@@ -8,7 +8,10 @@ use App\Http\Requests\UsuarioStoreRequest;
 use App\Http\Requests\UsuarioUpdateRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
+use App\Services\JwtAuthService;
+use App\Services\OrganizacaoTeamResolver;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -18,12 +21,12 @@ class UsuarioController extends Controller
 {
     public function index(UsuarioIndexRequest $request): JsonResponse
     {
-        Gate::authorize('usuarios.list');
+        Gate::authorize('usuarios.listar');
 
-        $query = Usuario::paraUsuarioAutenticado('usuarios.list-cross-organizacao');
+        $query = Usuario::paraUsuarioAutenticado('usuarios.listar-entre-organizacoes');
 
         $usuarios = QueryBuilder::for($query)
-            ->with(['roles'])
+            ->with(['organizacoes'])
             ->allowedFilters([
                 AllowedFilter::exact('id'),
                 AllowedFilter::partial('nome'),
@@ -41,85 +44,129 @@ class UsuarioController extends Controller
     public function store(UsuarioStoreRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $organizacaoIds = $validated['organizacao_ids'] ?? [app('current_organizacao_id')];
-        $role = $validated['role'] ?? 'membro';
+        // Administrador não informa organização: o vínculo é com a da sessão
+        $organizacoesPapeis = $validated['organizacoes_papeis']
+            ?? [['organizacao_id' => app('current_organizacao_id'), 'papel' => $validated['papel'] ?? 'membro']];
 
-        unset($validated['organizacao_ids'], $validated['role']);
+        unset($validated['organizacoes_papeis'], $validated['papel']);
 
         $usuario = Usuario::create($validated);
-        $usuario->organizacoes()->attach($organizacaoIds);
+        $usuario->organizacoes()->attach(array_column($organizacoesPapeis, 'organizacao_id'));
 
-        foreach ($organizacaoIds as $organizacaoId) {
-            setPermissionsTeamId($organizacaoId);
-            $usuario->assignRole($role);
+        foreach ($organizacoesPapeis as $organizacaoPapel) {
+            setPermissionsTeamId($organizacaoPapel['organizacao_id']);
+            $usuario->assignRole($organizacaoPapel['papel'] ?? 'membro');
         }
 
-        $usuario->load(['roles']);
+        $this->restaurarTeamDoContexto();
+
+        $usuario->load(['organizacoes']);
 
         return (new UsuarioResource($usuario))->response()->setStatusCode(201);
     }
 
-    public function show(int $id): JsonResponse
+    public function show(Request $request, int $id): JsonResponse
     {
-        Gate::authorize('usuarios.show');
+        if ($id === $request->user()->id) {
+            return (new UsuarioResource($request->user()->load(['organizacoes'])))->response();
+        }
 
-        $usuario = Usuario::paraUsuarioAutenticado('usuarios.show-cross-organizacao')
-            ->with(['roles'])
+        Gate::authorize('usuarios.visualizar');
+
+        $usuario = Usuario::paraUsuarioAutenticado('usuarios.visualizar-entre-organizacoes')
+            ->with(['organizacoes'])
             ->findOrFail($id);
 
         return (new UsuarioResource($usuario))->response();
     }
 
-    public function update(UsuarioUpdateRequest $request, int $id): JsonResponse
+    public function update(UsuarioUpdateRequest $request, JwtAuthService $authService, int $id): JsonResponse
     {
-        $usuario = Usuario::paraUsuarioAutenticado('usuarios.update-cross-organizacao')
+        if ($request->editaASiMesmo()) {
+            $usuario = $request->user();
+            $usuario->update($request->validated());
+
+            // Nome e e-mail vão no token: o front lê o usuário dele
+            $authService->reemitir($usuario);
+
+            return (new UsuarioResource($usuario->load(['organizacoes'])))->response();
+        }
+
+        $usuario = Usuario::paraUsuarioAutenticado('usuarios.atualizar-entre-organizacoes')
             ->findOrFail($id);
+        $this->garantirQueGerencia($usuario, 'usuarios.atualizar-entre-organizacoes');
 
         $validated = $request->validated();
-        $organizacaoIds = $validated['organizacao_ids'] ?? null;
-        $role = $validated['role'] ?? null;
-        unset($validated['organizacao_ids'], $validated['role']);
+        $organizacoesPapeis = $validated['organizacoes_papeis']
+            ?? (isset($validated['papel'])
+                ? [['organizacao_id' => app('current_organizacao_id'), 'papel' => $validated['papel']]]
+                : null);
+        unset($validated['organizacoes_papeis'], $validated['papel']);
 
         $usuario->update($validated);
 
-        if ($organizacaoIds !== null) {
-            $currentIds = $usuario->organizacoes()->pluck('organizacao_id')->toArray();
-            $newIds = array_diff($organizacaoIds, $currentIds);
-            $removedIds = array_diff($currentIds, $organizacaoIds);
+        if ($organizacoesPapeis !== null) {
+            // Só quem atribui organizações altera o vínculo; os demais só mudam o papel no contexto
+            if (Gate::allows('usuarios.atribuir-organizacoes')) {
+                $organizacaoIds = array_column($organizacoesPapeis, 'organizacao_id');
+                $currentIds = $usuario->organizacoes()->pluck('organizacao_id')->toArray();
+                $removedIds = array_diff($currentIds, $organizacaoIds);
 
-            $usuario->organizacoes()->sync($organizacaoIds);
+                $usuario->organizacoes()->sync($organizacaoIds);
 
-            foreach ($newIds as $orgId) {
-                setPermissionsTeamId($orgId);
-                $usuario->assignRole($role ?? 'membro');
+                foreach ($removedIds as $orgId) {
+                    setPermissionsTeamId($orgId);
+                    $usuario->roles()->detach();
+                }
             }
 
-            foreach ($removedIds as $orgId) {
-                setPermissionsTeamId($orgId);
-                $usuario->roles()->detach();
+            foreach ($organizacoesPapeis as $organizacaoPapel) {
+                setPermissionsTeamId($organizacaoPapel['organizacao_id']);
+
+                if (isset($organizacaoPapel['papel'])) {
+                    $usuario->syncRoles([$organizacaoPapel['papel']]);
+                } elseif (! $usuario->roles()->exists()) {
+                    $usuario->assignRole('membro');
+                }
             }
+
+            $this->restaurarTeamDoContexto();
         }
 
-        if ($role !== null && $organizacaoIds === null) {
-            foreach ($usuario->organizacoes as $org) {
-                setPermissionsTeamId($org->id);
-                $usuario->syncRoles([$role]);
-            }
-        }
-
-        $usuario->load(['roles']);
+        $usuario->load(['organizacoes']);
 
         return (new UsuarioResource($usuario))->response();
     }
 
-    public function destroy(int $id): Response
+    public function destroy(Request $request, int $id): Response
     {
-        Gate::authorize('usuarios.delete');
+        Gate::authorize('usuarios.excluir');
+        abort_if($id === $request->user()->id, 403, 'Não é possível excluir o próprio usuário');
 
-        $usuario = Usuario::paraUsuarioAutenticado('usuarios.delete-cross-organizacao')
+        $usuario = Usuario::paraUsuarioAutenticado('usuarios.excluir-entre-organizacoes')
             ->findOrFail($id);
+        $this->garantirQueGerencia($usuario, 'usuarios.excluir-entre-organizacoes');
         $usuario->delete();
 
         return response()->noContent();
+    }
+
+    // Administrador cria administradores, mas só altera e exclui membros
+    private function garantirQueGerencia(Usuario $usuario, string $crossOrganizacaoAbility): void
+    {
+        if (Gate::allows($crossOrganizacaoAbility)) {
+            return;
+        }
+
+        abort_unless($usuario->papelNaOrganizacaoAtual() === 'membro', 403, 'Sem permissão para alterar este usuário');
+    }
+
+    private function restaurarTeamDoContexto(): void
+    {
+        setPermissionsTeamId(
+            app()->bound('current_organizacao_id')
+                ? app('current_organizacao_id')
+                : OrganizacaoTeamResolver::TEAM_SUPER_ADMINISTRADOR
+        );
     }
 }
