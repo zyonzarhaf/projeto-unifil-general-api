@@ -14,7 +14,7 @@ class RequireOrganizacaoContext
     public function handle(Request $request, Closure $next): Response
     {
         if (! app()->bound('current_organizacao_id')) {
-            return response()->json(['error' => 'No organization selected'], 403);
+            return response()->json(['error' => 'Nenhuma organização selecionada'], 403);
         }
 
         return $next($request);

@@ -16,6 +16,12 @@ use App\Http\Controllers\Api\TarefaController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
+// Ids só numéricos: os controllers recebem int $id (id não numérico → 404, não TypeError)
+Route::patterns(array_fill_keys(
+    ['organizacao', 'usuario', 'projeto', 'metodologia', 'etapa', 'tarefa', 'comentario', 'status', 'papel'],
+    '[0-9]+',
+));
+
 /*
 |--------------------------------------------------------------------------
 | Health check

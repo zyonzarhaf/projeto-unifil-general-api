@@ -14,7 +14,7 @@ class RequireProjetoContext
     public function handle(Request $request, Closure $next): Response
     {
         if (! app()->bound('current_projeto_id')) {
-            return response()->json(['error' => 'No project selected'], 403);
+            return response()->json(['error' => 'Nenhum projeto selecionado'], 403);
         }
 
         return $next($request);

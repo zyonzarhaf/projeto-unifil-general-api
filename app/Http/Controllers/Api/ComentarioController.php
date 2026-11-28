@@ -9,6 +9,7 @@ use App\Http\Requests\ComentarioUpdateRequest;
 use App\Http\Resources\ComentarioResource;
 use App\Models\Comentario;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -55,17 +56,19 @@ class ComentarioController extends Controller
         Gate::authorize('comentarios.atualizar');
 
         $comentario = Comentario::query()->forSelectedProjeto()->findOrFail($id);
+        abort_if($comentario->user_id !== $request->user()->id, 403, 'Só o autor altera o comentário');
         $comentario->updateComentario($request);
         $comentario->load(['tarefa', 'usuario']);
 
         return (new ComentarioResource($comentario))->response();
     }
 
-    public function destroy(int $id): Response
+    public function destroy(Request $request, int $id): Response
     {
         Gate::authorize('comentarios.excluir');
 
         $comentario = Comentario::query()->forSelectedProjeto()->findOrFail($id);
+        abort_if($comentario->user_id !== $request->user()->id, 403, 'Só o autor exclui o comentário');
         $comentario->delete();
 
         return response()->noContent();

@@ -8,6 +8,7 @@ use App\Http\Middleware\ResolveProjetoContext;
 use App\Http\Middleware\VerifyJwtCsrfToken;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -50,5 +51,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
+        });
+
+        // Exclusão barrada por chave estrangeira (registro em uso): 409 em vez de 500
+        $exceptions->render(function (QueryException $e, Request $request) {
+            $violaChaveEstrangeira = $e->getCode() === '23503' // pgsql
+                || ($e->errorInfo[1] ?? null) === 1451 // mysql
+                || str_contains($e->getMessage(), 'FOREIGN KEY constraint failed'); // sqlite
+
+            if ($violaChaveEstrangeira && $request->isMethod('DELETE')) {
+                return response()->json(['error' => 'Registro possui dados vinculados'], 409);
+            }
         });
     })->create();

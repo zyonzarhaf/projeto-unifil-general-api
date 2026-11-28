@@ -72,9 +72,12 @@ class UsuarioController extends Controller
             $usuario->update($request->validated());
 
             // Nome e e-mail vão no token: o front lê o usuário dele
-            $authService->reemitir($usuario);
+            // (token null no SPA: vai nos cookies)
+            $token = $authService->reemitir($usuario);
 
-            return (new UsuarioResource($usuario->load(['organizacoes'])))->response();
+            return (new UsuarioResource($usuario->load(['organizacoes'])))
+                ->additional(['token' => $token])
+                ->response();
         }
 
         $usuario = Usuario::paraUsuarioAutenticado('usuarios.atualizar-entre-organizacoes')
