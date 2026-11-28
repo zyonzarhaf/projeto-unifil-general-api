@@ -15,7 +15,7 @@ class ComentarioSeeder extends Seeder
         $conversas = [
             [
                 ['conteudo' => 'Alguém já começou a trabalhar nisso?', 'offset' => 0],
-                ['conteudo' => 'Sim, estou levantando os requisitos com o coordenador do curso de SI.', 'offset' => 30, 'reply' => true],
+                ['conteudo' => 'Sim, estou levantando os requisitos com o responsável da área.', 'offset' => 30, 'reply' => true],
                 ['conteudo' => 'Ótimo. Quando tiver o documento, compartilha no drive do projeto.', 'offset' => 45, 'reply' => true],
             ],
             [
